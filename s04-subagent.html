@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>s04: Subagent — Learn Claude Code</title>
+<style>
+:root {
+  --teal: #2BA8A2; --teal-light: #3CC4BD; --teal-dark: #1E8C86; --teal-bg: #E8F6F5;
+  --gold: #FFD23F; --gold-light: #FFE47A; --gold-dark: #E6B800;
+  --coral: #EF6C4A; --coral-dark: #D45233;
+  --cream: #FFF8E7; --sky: #5DADE2; --surface: #EFF8F7; --white: #FFFFFF;
+  --success: #27AE60; --error: #E74C3C; --warning: #F39C12;
+  --text: #1a1a2e; --text-secondary: #555; --text-muted: #888;
+  --shadow-teal: 0 4px 20px rgba(43,168,162,0.30);
+  --shadow-gold: 0 4px 20px rgba(255,210,63,0.40);
+  --shadow-coral: 0 4px 20px rgba(239,108,74,0.35);
+  --shadow-card: 0 4px 20px rgba(43,168,162,0.10);
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.08);
+  --radius-sm: 8px; --radius-md: 16px; --radius-lg: 24px; --radius-xl: 32px; --radius-round: 999px;
+  --nav-width: 210px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  background: var(--surface); color: var(--text); line-height: 1.8; -webkit-font-smoothing: antialiased;
+}
+
+/* Sidebar */
+.sidebar {
+  position: fixed; top: 0; left: 0; bottom: 0; width: var(--nav-width);
+  background: var(--white); border-right: 2px dashed var(--teal-light);
+  padding: 20px 0; z-index: 100; overflow-y: auto;
+  box-shadow: 2px 0 20px rgba(0,0,0,0.04);
+}
+.sidebar-header { padding: 0 18px 14px; border-bottom: 2px dashed var(--teal-light); margin-bottom: 12px; }
+.sidebar-header .logo { font-weight: 800; font-size: 14px; color: var(--teal-dark); letter-spacing: 1px; display: flex; align-items: center; gap: 6px; }
+.sidebar-header .badge { display: inline-block; margin-top: 6px; background: var(--gold); color: var(--teal-dark); font-weight: 800; font-size: 10px; padding: 2px 10px; border-radius: var(--radius-round); letter-spacing: 2px; }
+.sidebar-nav { list-style: none; padding: 0 10px; }
+.sidebar-nav li { margin-bottom: 2px; }
+.sidebar-nav a {
+  display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: var(--radius-sm);
+  font-size: 12px; font-weight: 600; color: var(--text-secondary); text-decoration: none; transition: all 0.2s ease;
+}
+.sidebar-nav a:hover { background: var(--teal-bg); color: var(--teal-dark); }
+.sidebar-nav a.active { background: var(--teal); color: white; box-shadow: var(--shadow-teal); }
+.sidebar-nav .nav-num { width: 18px; height: 18px; border-radius: 50%; background: var(--teal-bg); color: var(--teal-dark); font-size: 10px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.sidebar-nav a.active .nav-num { background: rgba(255,255,255,0.25); color: white; }
+.sidebar-back { display: flex; align-items: center; gap: 6px; padding: 8px 14px; margin: 0 12px 12px; font-size: 12px; font-weight: 600; color: var(--text-muted); text-decoration: none; border-radius: var(--radius-md); transition: all 0.2s ease; }
+.sidebar-back:hover { background: var(--teal-bg); color: var(--teal-dark); }
+.sidebar-back .home-dot { width: 22px; height: 22px; border-radius: var(--radius-sm); background: var(--teal-bg); display: flex; align-items: center; justify-content: center; font-size: 12px; transition: all 0.25s ease; }
+.sidebar-back:hover .home-dot { background: var(--teal); transform: scale(1.1); }
+.sidebar-back + .sidebar-back { margin-top: -8px; padding-top: 2px; }
+.sidebar-home-bottom { margin-top: 8px !important; padding-top: 10px !important; border-top: 2px dashed var(--teal-light); }
+.sidebar-back:hover { background: var(--teal-bg); color: var(--teal-dark); }
+
+/* Main */
+.main { margin-left: var(--nav-width); padding: 48px 40px 80px; display: flex; justify-content: center; }
+.main-inner { max-width: 780px; width: 100%; }
+
+/* Hero */
+.hero { text-align: center; padding: 32px 0 44px; }
+.hero-badge { display: inline-block; background: var(--teal-bg); color: var(--teal-dark); font-weight: 800; font-size: 13px; padding: 5px 18px; border-radius: var(--radius-round); letter-spacing: 3px; margin-bottom: 20px; border: 2px dashed var(--teal); }
+.hero h1 { font-size: 48px; font-weight: 800; color: var(--teal-dark); margin-bottom: 12px; }
+.hero h1 .accent { color: var(--coral); }
+.hero-motto { font-size: 16px; color: var(--teal); font-weight: 700; margin-bottom: 8px; }
+.hero-sub { font-size: 15px; color: var(--text-secondary); max-width: 520px; margin: 0 auto; }
+
+/* Section */
+.section { margin-top: 52px; scroll-margin-top: 24px; }
+.section-header { display: flex; align-items: center; gap: 10px; margin-bottom: 24px; padding-bottom: 14px; border-bottom: 3px dashed var(--teal-light); }
+.section-header .step-num { width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; color: white; box-shadow: var(--shadow-teal); flex-shrink: 0; }
+.section-header .step-num.c1 { background: var(--teal); }
+.section-header .step-num.c2 { background: var(--gold-dark); }
+.section-header .step-num.c3 { background: var(--coral); }
+.section-header .step-num.c4 { background: var(--sky); }
+.section-header h2 { font-size: 22px; font-weight: 800; color: var(--teal-dark); }
+
+/* Cards */
+.card { background: var(--white); border-radius: var(--radius-lg); padding: 22px 26px; margin-bottom: 12px; box-shadow: var(--shadow-card); border-left: 5px solid var(--teal); }
+.card.gold  { border-left-color: var(--gold); }
+.card.coral { border-left-color: var(--coral); }
+.card.sky   { border-left-color: var(--sky); }
+.card h3 { font-size: 17px; font-weight: 800; color: var(--teal-dark); margin-bottom: 6px; }
+.card p  { font-size: 14px; color: var(--text-secondary); margin-bottom: 6px; }
+.card p:last-child { margin-bottom: 0; }
+.card code { background: var(--teal-bg); color: var(--teal-dark); padding: 1px 6px; border-radius: 3px; font-size: 12px; font-weight: 600; font-family: "SF Mono", "Fira Code", monospace; }
+
+/* Callout */
+.callout { background: var(--cream); border: 2px dashed var(--gold); border-radius: var(--radius-md); padding: 14px 18px; margin: 14px 0; font-size: 14px; }
+.callout strong { color: var(--coral); }
+
+/* Code */
+.code-block { background: #1a1a2e; color: #d4d4d4; border-radius: var(--radius-md); padding: 16px 20px; margin-top: 10px; overflow-x: auto; font-family: "SF Mono", "Fira Code", "Cascadia Code", monospace; font-size: 12.5px; line-height: 1.85; }
+.code-block .kw  { color: #c792ea; }
+.code-block .fn  { color: #82aaff; }
+.code-block .str { color: #c3e88d; }
+.code-block .cm  { color: #546e7a; font-style: italic; }
+.code-block .hl  { color: #ffd23f; }
+.code-block .num { color: #f78c6c; }
+
+/* Diff Table */
+.diff-table { width: 100%; border-collapse: separate; border-spacing: 0; border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-card); margin: 16px 0; }
+.diff-table th { background: var(--teal-dark); color: white; padding: 12px 16px; font-size: 13px; font-weight: 800; text-align: left; }
+.diff-table td { padding: 12px 16px; font-size: 14px; border-bottom: 1px solid #eee; background: var(--white); }
+.diff-table tr:last-child td { border-bottom: none; }
+.diff-table .old { color: var(--coral); font-weight: 600; }
+.diff-table .new { color: var(--teal); font-weight: 600; }
+.diff-table .same { color: var(--text-muted); }
+
+/* Why Box */
+.why-box { background: var(--teal-bg); border-radius: var(--radius-md); padding: 12px 16px; margin-top: 8px; }
+.why-box .q { font-weight: 800; font-size: 13px; color: var(--teal-dark); margin-bottom: 2px; }
+.why-box .a { font-size: 13px; color: var(--text-secondary); }
+
+/* Layers */
+.layers { position: relative; }
+.layers::before { content: ''; position: absolute; left: 19px; top: 0; bottom: 0; width: 2px; background: var(--teal-light); border-radius: 1px; }
+.layer { position: relative; padding-left: 44px; margin-bottom: 20px; }
+.layer-num { position: absolute; left: 0; top: 2px; width: 28px; height: 28px; border-radius: 50%; background: var(--teal); color: white; font-weight: 800; font-size: 12px; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-teal); z-index: 1; }
+
+/* Principle Grid */
+.principle-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 20px; }
+@media (max-width: 640px) { .principle-grid { grid-template-columns: 1fr; } }
+.principle-card { background: var(--white); border-radius: var(--radius-lg); padding: 22px 18px; text-align: center; box-shadow: var(--shadow-card); transition: transform 0.25s ease, box-shadow 0.25s ease; }
+.principle-card:hover { transform: translateY(-3px); }
+.principle-card:nth-child(1):hover { box-shadow: var(--shadow-teal); }
+.principle-card:nth-child(2):hover { box-shadow: var(--shadow-gold); }
+.principle-card:nth-child(3):hover { box-shadow: var(--shadow-coral); }
+.principle-num { font-size: 34px; font-weight: 800; margin-bottom: 6px; }
+.principle-card:nth-child(1) .principle-num { color: var(--teal); }
+.principle-card:nth-child(2) .principle-num { color: var(--gold-dark); }
+.principle-card:nth-child(3) .principle-num { color: var(--coral); }
+.principle-card h4 { font-size: 14px; font-weight: 800; margin-bottom: 4px; }
+.principle-card p { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+
+/* Subagent Diagram */
+.sub-diagram { display: grid; grid-template-columns: 1fr auto 1fr; gap: 0; margin: 16px 0; align-items: center; }
+@media (max-width: 640px) { .sub-diagram { grid-template-columns: 1fr; } }
+.sub-box { background: var(--white); border-radius: var(--radius-lg); padding: 20px 22px; box-shadow: var(--shadow-card); }
+.sub-box.parent { border: 2px solid var(--teal); }
+.sub-box.child { border: 2px dashed var(--coral); }
+.sub-box h4 { font-size: 14px; font-weight: 800; margin-bottom: 8px; text-align: center; }
+.sub-arrow { text-align: center; font-size: 28px; color: var(--teal); padding: 0 8px; }
+@media (max-width: 640px) { .sub-arrow { transform: rotate(90deg); } }
+
+/* Messages visualization */
+.msg-viz { background: var(--white); border-radius: var(--radius-md); padding: 14px; box-shadow: var(--shadow-sm); font-family: "SF Mono","Fira Code",monospace; font-size: 12px; line-height: 1.8; margin: 10px 0; }
+.msg-viz .garbage { color: var(--coral); text-decoration: line-through; }
+.msg-viz .keep { color: var(--teal); font-weight: 700; }
+
+/* Next */
+.next-section { text-align: center; padding: 40px 0 16px; margin-top: 44px; border-top: 2px dashed var(--teal-light); }
+.next-arrow { display: inline-block; background: var(--gold); color: var(--teal-dark); font-weight: 800; padding: 11px 28px; border-radius: var(--radius-round); font-size: 14px; box-shadow: var(--shadow-gold); text-decoration: none; transition: transform 0.2s ease; letter-spacing: 1px; }
+.next-arrow:hover { transform: scale(1.05); }
+
+/* Mobile */
+.mobile-nav-toggle { display: none; position: fixed; top: 12px; left: 12px; z-index: 200; width: 40px; height: 40px; border-radius: 50%; background: var(--teal); color: white; border: none; font-size: 18px; cursor: pointer; box-shadow: var(--shadow-teal); }
+@media (max-width: 768px) {
+  .sidebar { transform: translateX(-100%); transition: transform 0.3s ease; width: 240px; }
+  .sidebar.open { transform: translateX(0); }
+  .main { margin-left: 0; padding: 56px 18px 64px; }
+  .mobile-nav-toggle { display: flex; align-items: center; justify-content: center; }
+  .hero h1 { font-size: 34px; }
+}
+</style>
+</head>
+<body>
+
+<button class="mobile-nav-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="logo">⚡ Learn Claude Code</div>
+    <div class="badge">s04</div>
+  </div>
+  <a href="s03-todo-write.html" class="sidebar-back">← s03: TodoWrite</a>
+  <ul class="sidebar-nav">
+    <li><a href="#s1"><span class="nav-num">1</span>问题：上下文污染</a></li>
+    <li><a href="#s2"><span class="nav-num">2</span>解决方案</a></li>
+    <li><a href="#s3"><span class="nav-num">3</span>案例对比</a></li>
+    <li><a href="#s4"><span class="nav-num">4</span>task 工具 & 两层工具集</a></li>
+    <li><a href="#s5"><span class="nav-num">5</span>run_subagent 内部</a></li>
+    <li><a href="#s6"><span class="nav-num">6</span>为什么不能递归</a></li>
+    <li><a href="#s7"><span class="nav-num">7</span>代码拆解</a></li>
+    <li><a href="#s8"><span class="nav-num">8</span>核心认识</a></li>
+    <li><a href="#s9"><span class="nav-num">9</span>落地案例</a></li>
+  </ul>
+  <a href="index.html" class="sidebar-back sidebar-home-bottom"><span class="home-dot">🏠</span>课程首页</a>
+</aside>
+
+<div class="main">
+<div class="main-inner">
+
+<header class="hero">
+  <div class="hero-badge">HARNESS 104</div>
+  <h1>Sub<span class="accent">agent</span></h1>
+  <div class="hero-motto">"大任务拆小，每个小任务干净的上下文"</div>
+  <p class="hero-sub">给父 Agent 一个"外包"能力——把脏活累活派给子进程，<br>子进程干完只汇报结果，中间过程全部丢弃。</p>
+</header>
+
+<!-- ====== MODULE 1: 问题 ====== -->
+<section class="section" id="s1">
+  <div class="section-header">
+    <div class="step-num c1">1</div>
+    <h2>问题：上下文越干活越脏</h2>
+  </div>
+
+  <p style="color:var(--text-secondary); margin-bottom:16px;">
+    Agent 每做一件事——读一个文件、跑一个命令、检查一个输出——结果都永久留在 <code>messages</code> 数组里。做 10 件事，就有 10 条工具结果堆积在对话中。
+  </p>
+
+  <div class="card coral">
+    <h3>🧪 具体例子：一个简单问题，大量上下文垃圾</h3>
+    <p>用户问父 Agent：<strong>"这个项目用什么测试框架？"</strong></p>
+    <p style="margin-top:8px;">要看 <code>requirements.txt</code>、<code>setup.cfg</code>、<code>pyproject.toml</code>、<code>Makefile</code> 里面有没有测试命令、再看看 <code>tests/</code> 目录结构。可能要读 5 个文件。</p>
+    <p style="margin-top:8px;">这 5 个文件的完整内容全部进入 messages，而父 Agent 最终只需要一个词：<strong>"pytest"</strong>。</p>
+    <div class="msg-viz">
+      <span style="color:var(--text-muted);">messages (上下文窗口 = 有限的注意力资源):</span><br>
+      ████████████████████████████████████████ <span style="color:var(--coral);">← 5 个文件的内容占满</span><br>
+      <span style="color:var(--teal);">"pytest" ← 父 Agent 真正需要的</span>
+    </div>
+    <p style="margin-top:8px;"><strong>5 个文件的全文换来了 1 个词。</strong>上下文窗口就像桌面——放满了无关工具的说明书，你要的那把螺丝刀被埋在底下。对话越长，有效信息比例越低，Agent 的决策质量越差。</p>
+  </div>
+</section>
+
+<!-- ====== MODULE 2: 解决方案 ====== -->
+<section class="section" id="s2">
+  <div class="section-header">
+    <div class="step-num c2">2</div>
+    <h2>解决方案：派一个"临时工"，干完活只汇报结果</h2>
+  </div>
+
+  <div class="sub-diagram">
+    <div class="sub-box parent">
+      <h4>👤 父 Agent</h4>
+      <p style="font-size:13px;">messages 里已经有很多历史。<br>调 task 工具："帮我找出测试框架"。</p>
+    </div>
+    <div class="sub-arrow">→<br>←</div>
+    <div class="sub-box child">
+      <h4>🧑‍💻 子 Agent（临时工）</h4>
+      <p style="font-size:13px;">messages = <strong>[]</strong>（全新空白上下文！）<br>读 5 个文件 → 分析 →<br>返回摘要："pytest"</p>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px;">
+    <h3>核心机制：上下文隔离</h3>
+    <p>① <strong>子 Agent 以 messages=[] 启动</strong> —— 完全干净的对话历史，不继承父 Agent 的任何上下文垃圾。</p>
+    <p>② <strong>子 Agent 在自己的 while 循环里干活</strong> —— 读文件、分析、搜索，一切照常。</p>
+    <p>③ <strong>子 Agent 完成后，整个 messages 被丢弃</strong> —— 只有最后一条文本回复返回给父 Agent。</p>
+    <p>④ <strong>父 Agent 收到的是一个普通 tool_result</strong> —— 内容是子 Agent 的摘要，就像任何其他工具调用一样。</p>
+  </div>
+
+  <div class="callout">
+    <strong>一句话理解：</strong>子 Agent = <strong>一个函数调用</strong>。函数内部的局部变量（子 messages）在函数返回后被回收，只有 return 值（摘要）留给了调用方（父 Agent）。
+  </div>
+</section>
+
+<!-- ====== MODULE 3: 案例 ====== -->
+<section class="section" id="s3">
+  <div class="section-header">
+    <div class="step-num c3">3</div>
+    <h2>案例对比：同一个问题，有无 Subagent 的差异</h2>
+  </div>
+
+  <div class="card coral">
+    <h3>❌ 没有 Subagent：父 Agent 亲自查</h3>
+    <p>父 Agent 调 <code>read_file</code> 5 次，每个文件的全部内容进入 messages。对话历史迅速膨胀。后续的 Todo 列表、之前的讨论、系统提示——全部被这 5 个文件的内容稀释。</p>
+    <div class="msg-viz" style="margin-top:10px;">
+      <span style="color:var(--text-muted);">父 messages 内容构成：</span><br>
+      ██ 系统提示<br>
+      ██ 用户原始问题<br>
+      ██ Todo 列表<br>
+      <span class="garbage">████████████████ requirements.txt 全文</span><br>
+      <span class="garbage">████████████████ setup.cfg 全文</span><br>
+      <span class="garbage">████████████████ pyproject.toml 全文</span><br>
+      <span class="garbage">████████████████ Makefile 全文</span><br>
+      <span class="garbage">████████████████ tests/ 目录结构</span><br>
+      <span class="keep">█ "pytest" ← 有用的就这一个词</span>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px;">
+    <h3>✅ 有 Subagent：外包给临时工</h3>
+    <p>父 Agent 调一次 <code>task(prompt="找出这个项目的测试框架")</code>。</p>
+    <div class="msg-viz" style="margin-top:10px;">
+      <span style="color:var(--text-muted);">父 messages 内容构成：</span><br>
+      ██ 系统提示<br>
+      ██ 用户原始问题<br>
+      ██ Todo 列表<br>
+      <span class="keep">█ task_result: "这个项目使用 pytest" ← 只有这一个 tool_result</span><br>
+      <span style="color:var(--text-muted);">（子 Agent 的 5 次文件读取全在子 messages 里，已随函数返回而销毁）</span>
+    </div>
+    <p style="margin-top:8px;"><strong>效果：</strong>父 Agent 的上下文保持干净，后续决策质量不受影响。子 Agent 干了所有脏活，但父 Agent 只看到一个干净的摘要。</p>
+  </div>
+</section>
+
+<!-- ====== MODULE 4: task 工具 ====== -->
+<section class="section" id="s4">
+  <div class="section-header">
+    <div class="step-num c4">4</div>
+    <h2>task 工具 & 两层工具集</h2>
+  </div>
+
+  <div class="card">
+    <h3>父 Agent 有 task 工具，子 Agent 没有</h3>
+    <p>这是 s04 最精妙的设计：<strong>两套工具列表，防止无限递归。</strong></p>
+    <div class="code-block" style="margin-top:8px;">
+<span class="cm"># CHILD_TOOLS：子 Agent 能用什么（没有 task！）</span>
+CHILD_TOOLS = [bash, read_file, write_file, edit_file]
+<span class="cm"># ↑ 子 Agent 只能做基础文件操作，不能再生孙子 Agent</span>
+
+<span class="cm"># PARENT_TOOLS：父 Agent 能用什么（CHILD_TOOLS + task）</span>
+PARENT_TOOLS = CHILD_TOOLS + [
+    {<span class="str">"name"</span>: <span class="str">"task"</span>,
+     <span class="str">"description"</span>: <span class="str">"Spawn a subagent with fresh context."</span>,
+     <span class="str">"input_schema"</span>: {
+         <span class="str">"properties"</span>: {
+             <span class="str">"prompt"</span>: {<span class="str">"type"</span>: <span class="str">"string"</span>},
+             <span class="str">"description"</span>: {<span class="str">"type"</span>: <span class="str">"string"</span>}
+         },
+         <span class="str">"required"</span>: [<span class="str">"prompt"</span>]
+     }},
+]
+    </div>
+  </div>
+
+  <div class="card gold" style="margin-top:14px;">
+    <h3>父 Agent 的 agent_loop 里，task 是特殊处理的</h3>
+    <p>其他工具走 <code>TOOL_HANDLERS</code> 字典，但 <code>task</code> 走特殊分支——因为它不是一个 handler 函数，而是启动一个完整的子 Agent：</p>
+    <div class="code-block">
+<span class="kw">for</span> block <span class="kw">in</span> response.content:
+    <span class="kw">if</span> block.type == <span class="str">"tool_use"</span>:
+        <span class="kw">if</span> block.name == <span class="str">"task"</span>:                    <span class="cm"># task 是特殊的</span>
+            output = <span class="fn">run_subagent</span>(block.input[<span class="str">"prompt"</span>])  <span class="cm"># 启动子 Agent</span>
+        <span class="kw">else</span>:
+            handler = TOOL_HANDLERS.<span class="fn">get</span>(block.name)     <span class="cm"># 其他工具走 dispatch map</span>
+            output = <span class="fn">handler</span>(**block.input)
+    </div>
+    <p style="margin-top:8px;"><strong>task 的特殊性：</strong>它不是"执行一个操作"，而是"创建一个新的 Agent 实例"。所以它不走 dispatch map，而是在循环里硬编码处理——就像 s01 里硬编码 bash 一样。因为你目前只有一个"生孩子"的工具。</p>
+  </div>
+</section>
+
+<!-- ====== MODULE 5: run_subagent 内部 ====== -->
+<section class="section" id="s5">
+  <div class="section-header">
+    <div class="step-num c1">5</div>
+    <h2>run_subagent 内部：一个缩小版的 s01 Agent Loop</h2>
+  </div>
+
+  <p style="color:var(--text-secondary); margin-bottom:12px;">
+    <code>run_subagent(prompt)</code> 就是一个函数，内部跑了一个完整的 Agent Loop——和 s01 一模一样，但有三个不同：
+  </p>
+
+  <div class="card">
+    <h3>run_subagent 的 Agent Loop（和 s01 对比）</h3>
+    <div class="code-block">
+<span class="kw">def</span> <span class="fn">run_subagent</span>(prompt):
+    sub_messages = [{<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: prompt}]  <span class="cm"># ① 全新 messages，不是父的</span>
+    <span class="kw">for</span> _ <span class="kw">in</span> <span class="fn">range</span>(<span class="num">30</span>):                            <span class="cm"># ② 最多 30 轮（不是无限）</span>
+        response = client.messages.<span class="fn">create</span>(
+            system=SUBAGENT_SYSTEM,            <span class="cm"># ③ 不同的 system prompt</span>
+            messages=sub_messages,
+            tools=CHILD_TOOLS,                 <span class="cm"># ④ 没有 task 工具</span>
+        )
+        sub_messages.<span class="fn">append</span>(...)
+        <span class="kw">if</span> response.stop_reason != <span class="str">"tool_use"</span>:
+            <span class="kw">break</span>
+        <span class="cm"># ... 执行工具，和 s01 完全一样 ...</span>
+    <span class="kw">return</span> <span class="str">""</span>.<span class="fn">join</span>(b.text <span class="kw">for</span> b <span class="kw">in</span> response.content)  <span class="cm"># 只返回最后一句</span>
+    </div>
+  </div>
+
+  <div class="card gold" style="margin-top:14px;">
+    <h3>四个关键不同点</h3>
+    <p><strong>① 全新 messages=[]</strong>：子 Agent 不继承父的任何上下文。它只知道自己被分配的任务（prompt）。这是隔离的核心。</p>
+    <p><strong>② 最多 30 轮</strong>：用 <code>for _ in range(30)</code> 而不是 <code>while True</code>。安全上限——防止子 Agent 陷入无限循环。</p>
+    <p><strong>③ 不同的 System Prompt</strong>：<code>SUBAGENT_SYSTEM = "You are a coding subagent... Complete the given task, then summarize your findings."</code> ——告诉子 Agent 你不是主角，干完活就汇报。</p>
+    <p><strong>④ 只返回最后一条文本</strong>：<code>"".join(b.text for b in response.content)...</code> ——子 Agent 最后一轮输出的 text block 作为返回值。中间的几十条工具调用全部丢弃。</p>
+  </div>
+</section>
+
+<!-- ====== MODULE 6: 为什么不能递归 ====== -->
+<section class="section" id="s6">
+  <div class="section-header">
+    <div class="step-num c2">6</div>
+    <h2>为什么禁止子 Agent 再生子 Agent？</h2>
+  </div>
+
+  <div class="card coral">
+    <h3>如果允许递归：1 个任务 → 10 个子任务 → 100 个孙任务</h3>
+    <p>父 Agent 说"帮我研究这个项目"→ 派了一个子 Agent。<br>子 Agent 说"这个项目太大了，我也派几个子 Agent"→ 派了 5 个孙 Agent。<br>每个孙 Agent 又说"我也派几个"...</p>
+    <p style="margin-top:6px;"><strong>结果：</strong>API 调用量爆炸、token 消耗失控、层层嵌套的摘要越来越失真（就像传话游戏）。而且 30 轮 × N 层嵌套 → 最坏情况下调用次数指数级增长。</p>
+  </div>
+
+  <div class="card" style="margin-top:14px;">
+    <h3>CHILD_TOOLS 不包含 task = 一刀切</h3>
+    <p>子 Agent 的工具列表里没有 task 工具，LLM 根本看不到这个选项。它不会说"我想派子 Agent"——因为它的世界里不存在这个能力。</p>
+    <p style="margin-top:6px;">这并不是说多层 Agent 架构不好——s09 会讲多 Agent 团队，但那是通过不同的机制（邮箱通信、显式协调），而不是无限制递归。</p>
+  </div>
+</section>
+
+<!-- ====== MODULE 7: 代码拆解 ====== -->
+<section class="section" id="s7">
+  <div class="section-header">
+    <div class="step-num c3">7</div>
+    <h2>代码拆解 & s03 vs s04</h2>
+  </div>
+
+  <div class="layers">
+    <div class="layer">
+      <div class="layer-num">A</div>
+      <div class="card"><h3>两套工具 + 两套 System Prompt</h3><p>父 Agent 和子 Agent 有不同的身份（system）和不同的能力（tools），这是隔离的基础。</p></div>
+    </div>
+    <div class="layer">
+      <div class="layer-num">B</div>
+      <div class="card gold"><h3>run_subagent() — 完整的子 Agent Loop</h3><p>一个函数 = 一个 Agent。内部跑完整的 while 循环，但 messages 从空开始，结束后销毁。</p></div>
+    </div>
+    <div class="layer">
+      <div class="layer-num">C</div>
+      <div class="card coral"><h3>Agent Loop 里 task 的特殊分支</h3><p>task 不走 dispatch map，而是在循环里 if 判断。因为它的行为不是"执行一个函数"，而是"启动一个新 Agent"。</p></div>
+    </div>
+  </div>
+
+  <table class="diff-table" style="margin-top:20px;">
+    <thead><tr><th>组件</th><th>s03</th><th>s04</th></tr></thead>
+    <tbody>
+      <tr><td style="font-weight:800;">工具数量</td><td class="old">5</td><td class="new">父6（+task）子4（无 task）</td></tr>
+      <tr><td style="font-weight:800;">上下文</td><td class="old">单一共享</td><td class="new">父子隔离，子用完即弃</td></tr>
+      <tr><td style="font-weight:800;">System Prompt</td><td class="old">1 个</td><td class="new">2 个（SYSTEM + SUBAGENT_SYSTEM）</td></tr>
+      <tr><td style="font-weight:800;">Agent Loop</td><td colspan="2" class="same">父 Agent 的循环结构不变（只在工具分发处加了一个 if 分支）</td></tr>
+      <tr><td style="font-weight:800;">外层 REPL</td><td colspan="2" class="same">完全不变</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ====== MODULE 8: 核心认识 ====== -->
+<section class="section" id="s8">
+  <div class="section-header">
+    <div class="step-num c4">8</div>
+    <h2>从 s04 带走的三个核心认识</h2>
+  </div>
+
+  <div class="principle-grid">
+    <div class="principle-card">
+      <div class="principle-num">01</div>
+      <h4>上下文隔离 = 函数调用隔离</h4>
+      <p>子 Agent 是一个函数调用。函数的局部变量（子 messages）在 return 后自动回收。不需要手动清理，Python 帮你做了。</p>
+    </div>
+    <div class="principle-card">
+      <div class="principle-num">02</div>
+      <h4>外包脏活，保护注意力</h4>
+      <p>父 Agent 不是不能自己做，而是自己做会污染上下文。外包不是"没能力"，是"保护自己的决策质量"。</p>
+    </div>
+    <div class="principle-card">
+      <div class="principle-num">03</div>
+      <h4>递归需要显式治理</h4>
+      <p>CHILD_TOOLS 不包含 task，不是功能限制，是安全边界。子不能生子 = 深度可控。多层架构是好东西，但需要治理机制。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ====== MODULE 9: 落地案例 ====== -->
+<section class="section" id="s9">
+  <div class="section-header">
+    <div class="step-num c1">9</div>
+    <h2>落地案例：Subagent 在真实 AI 产品中的应用</h2>
+  </div>
+
+  <div class="card">
+    <h3>🔄 场景一：Claude Code 的 Subagent（你每次用都在触发）</h3>
+    <p>Claude Code 的 Task 工具就是 s04 的生产级实现。当你提出复杂需求时，Claude Code 会自动把大任务拆成子任务，每个子任务在一个 subagent 里执行。</p>
+    <p style="margin-top:6px;">你有没有注意过 Claude Code 有时会显示 <code>Task: "搜索代码库中的认证逻辑"</code>？那就是它在派 subagent。子 agent 搜完几十个文件后只汇报一个摘要："认证逻辑在 <code>auth.py</code> 和 <code>middleware.py</code> 中"。父 agent 的上下文保持干净，继续专注在主任务上。</p>
+    <p style="margin-top:6px;"><strong>下次 Claude Code 列出 Task 的时候，你就知道：它在用 s04 的 run_subagent()。</strong></p>
+  </div>
+
+  <div class="card gold" style="margin-top:14px;">
+    <h3>🧪 场景二：SWE-bench Agent — 学术界的"外包"策略</h3>
+    <p>在 SWE-bench（软件工程基准测试）上，很多高分 Agent 的策略就是 subagent 模式：</p>
+    <p style="margin-top:6px;"><strong>定位阶段</strong>：父 Agent 阅读 issue 描述，生成需要搜索的关键词。<br><strong>搜索阶段</strong>：派多个 subagent，每个搜一个关键词，各自返回相关代码片段。<br><strong>修复阶段</strong>：父 Agent 汇总所有 subagent 的发现，决定修改方案，执行修改。</p>
+    <p style="margin-top:6px;">如果没有 subagent，父 Agent 要读完整个代码库——在大型项目中动辄几千个文件，上下文根本装不下。Subagent 让它把"大海捞针"变成了"分头找"。</p>
+  </div>
+
+  <div class="card sky" style="margin-top:14px;">
+    <h3>🔍 场景三：Code Review Agent — 多维度并行审查</h3>
+    <p>一个"代码审查 Agent"可以用 subagent 并行检查多个维度：</p>
+    <p style="margin-top:6px;"><strong>Subagent 1</strong>：只检查安全漏洞（SQL 注入、XSS、密钥泄露）。<br><strong>Subagent 2</strong>：只检查性能问题（N+1 查询、不必要的循环、内存泄漏）。<br><strong>Subagent 3</strong>：只检查代码风格（命名规范、注释质量、复杂度）。</p>
+    <p style="margin-top:6px;">三个 subagent 同时工作，各自在干净的上下文里专注一个维度。父 Agent 收到三份摘要后，合成一份完整的审查报告。如果没有 subagent，父 Agent 要在同一个上下文里切换三种思维模式——容易遗漏、容易混淆。</p>
+    <p style="margin-top:6px;"><strong>这也是你可以在 Claude Code 里用的模式</strong>——对 Claude Code 说："帮我做 code review，用三个子任务分别检查安全性、性能、可读性。"</p>
+  </div>
+
+  <div class="callout" style="margin-top:20px;">
+    <strong>核心迁移：</strong>Subagent 解决的核心问题是 <strong>"上下文是一个有限的、会被污染的注意力资源"</strong>。当你用 Claude Code 做大型任务时，主动要求它"用一个子任务去查 X，另一个子任务去查 Y"——你在用 s04 的模式，让 AI 更有效地利用它有限的上下文窗口。
+  </div>
+</section>
+
+<section class="next-section">
+  <p style="color:var(--text-muted); margin-bottom:14px; font-size:14px;">
+    s04 有了 subagent，但每个 agent 的工具和能力是写死的。<br>
+    <strong>s05：怎么让 Agent 按需加载知识和能力？</strong>
+  </p>
+  <a href="s05-skill-loading.html" class="next-arrow">s05: Skill Loading →</a>
+</section>
+
+</div><!-- /main-inner -->
+</div><!-- /main -->
+
+<script>
+(function() {
+  const navLinks = document.querySelectorAll('.sidebar-nav a[href^="#"]');
+  const sections = [];
+  navLinks.forEach(a => {
+    const id = a.getAttribute('href').substring(1);
+    const el = document.getElementById(id);
+    if (el) sections.push({el, a});
+  });
+  function update() {
+    let current = sections[0];
+    for (const s of sections) {
+      if (s.el.getBoundingClientRect().top <= 120) current = s;
+    }
+    navLinks.forEach(a => a.classList.remove('active'));
+    if (current) current.a.classList.add('active');
+  if (current) current.a.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+  window.addEventListener('scroll', update, {passive: true});
+  update();
+  document.querySelectorAll('.sidebar a').forEach(a => {
+    a.addEventListener('click', () => document.getElementById('sidebar').classList.remove('open'));
+  });
+})();
+</script>
+
+</body>
+</html>

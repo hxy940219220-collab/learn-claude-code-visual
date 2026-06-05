@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>s05: Skill Loading — Learn Claude Code</title>
+<style>
+:root {
+  --teal: #2BA8A2; --teal-light: #3CC4BD; --teal-dark: #1E8C86; --teal-bg: #E8F6F5;
+  --gold: #FFD23F; --gold-dark: #E6B800; --coral: #EF6C4A; --coral-dark: #D45233;
+  --cream: #FFF8E7; --sky: #5DADE2; --surface: #EFF8F7; --white: #FFFFFF;
+  --success: #27AE60; --error: #E74C3C;
+  --text: #1a1a2e; --text-secondary: #555; --text-muted: #888;
+  --shadow-teal: 0 4px 20px rgba(43,168,162,0.30);
+  --shadow-gold: 0 4px 20px rgba(255,210,63,0.40);
+  --shadow-card: 0 4px 20px rgba(43,168,162,0.10);
+  --radius-sm: 8px; --radius-md: 16px; --radius-lg: 24px; --radius-round: 999px;
+  --nav-width: 210px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--surface); color: var(--text); line-height: 1.8; }
+
+.sidebar { position: fixed; top: 0; left: 0; bottom: 0; width: var(--nav-width); background: var(--white); border-right: 2px dashed var(--teal-light); padding: 20px 0; z-index: 100; overflow-y: auto; box-shadow: 2px 0 20px rgba(0,0,0,0.04); }
+.sidebar-header { padding: 0 18px 14px; border-bottom: 2px dashed var(--teal-light); margin-bottom: 12px; }
+.sidebar-header .logo { font-weight: 800; font-size: 14px; color: var(--teal-dark); letter-spacing: 1px; display: flex; align-items: center; gap: 6px; }
+.sidebar-header .badge { display: inline-block; margin-top: 6px; background: var(--gold); color: var(--teal-dark); font-weight: 800; font-size: 10px; padding: 2px 10px; border-radius: var(--radius-round); letter-spacing: 2px; }
+.sidebar-nav { list-style: none; padding: 0 10px; }
+.sidebar-nav li { margin-bottom: 2px; }
+.sidebar-nav a { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: var(--radius-sm); font-size: 12px; font-weight: 600; color: var(--text-secondary); text-decoration: none; transition: all 0.2s ease; }
+.sidebar-nav a:hover { background: var(--teal-bg); color: var(--teal-dark); }
+.sidebar-nav a.active { background: var(--teal); color: white; box-shadow: var(--shadow-teal); }
+.sidebar-nav .nav-num { width: 18px; height: 18px; border-radius: 50%; background: var(--teal-bg); color: var(--teal-dark); font-size: 10px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.sidebar-nav a.active .nav-num { background: rgba(255,255,255,0.25); color: white; }
+.sidebar-back { display: flex; align-items: center; gap: 6px; padding: 6px 10px; margin: 0 10px 4px; font-size: 11px; font-weight: 600; color: var(--text-muted); text-decoration: none; border-radius: var(--radius-md); transition: all 0.2s ease; }
+.sidebar-back:hover { background: var(--teal-bg); color: var(--teal-dark); }
+.sidebar-back .home-dot { width: 22px; height: 22px; border-radius: var(--radius-sm); background: var(--teal-bg); display: flex; align-items: center; justify-content: center; font-size: 12px; transition: all 0.25s ease; }
+.sidebar-back:hover .home-dot { background: var(--teal); transform: scale(1.1); }
+.sidebar-home-bottom { margin-top: 8px !important; padding-top: 10px !important; border-top: 2px dashed var(--teal-light); }
+
+.main { margin-left: var(--nav-width); padding: 48px 40px 80px; display: flex; justify-content: center; }
+.main-inner { max-width: 780px; width: 100%; }
+
+.hero { text-align: center; padding: 32px 0 44px; }
+.hero-badge { display: inline-block; background: var(--teal-bg); color: var(--teal-dark); font-weight: 800; font-size: 13px; padding: 5px 18px; border-radius: var(--radius-round); letter-spacing: 3px; margin-bottom: 20px; border: 2px dashed var(--teal); }
+.hero h1 { font-size: 48px; font-weight: 800; color: var(--teal-dark); margin-bottom: 12px; }
+.hero h1 .accent { color: var(--coral); }
+.hero-motto { font-size: 16px; color: var(--teal); font-weight: 700; margin-bottom: 8px; }
+.hero-sub { font-size: 15px; color: var(--text-secondary); max-width: 520px; margin: 0 auto; }
+
+.section { margin-top: 52px; scroll-margin-top: 24px; }
+.section-header { display: flex; align-items: center; gap: 10px; margin-bottom: 24px; padding-bottom: 14px; border-bottom: 3px dashed var(--teal-light); }
+.section-header .step-num { width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; color: white; box-shadow: var(--shadow-teal); flex-shrink: 0; }
+.section-header .step-num.c1 { background: var(--teal); } .section-header .step-num.c2 { background: var(--gold-dark); } .section-header .step-num.c3 { background: var(--coral); } .section-header .step-num.c4 { background: var(--sky); }
+.section-header h2 { font-size: 22px; font-weight: 800; color: var(--teal-dark); }
+
+.card { background: var(--white); border-radius: var(--radius-lg); padding: 22px 26px; margin-bottom: 16px; box-shadow: var(--shadow-card); border-left: 5px solid var(--teal); }
+.card.gold { border-left-color: var(--gold); } .card.coral { border-left-color: var(--coral); } .card.sky { border-left-color: var(--sky); }
+.card h3 { font-size: 17px; font-weight: 800; color: var(--teal-dark); margin-bottom: 8px; }
+.card h4 { font-size: 15px; font-weight: 700; color: var(--teal-dark); margin: 12px 0 4px; }
+.card p { font-size: 14px; color: var(--text-secondary); margin-bottom: 6px; }
+.card p:last-child { margin-bottom: 0; }
+.card code { background: var(--teal-bg); color: var(--teal-dark); padding: 1px 6px; border-radius: 3px; font-size: 12px; font-weight: 600; font-family: "SF Mono","Fira Code",monospace; }
+.card ul { padding-left: 20px; margin: 6px 0; }
+.card li { font-size: 14px; color: var(--text-secondary); margin-bottom: 4px; }
+
+.callout { background: var(--cream); border: 2px dashed var(--gold); border-radius: var(--radius-md); padding: 14px 18px; margin: 14px 0; font-size: 14px; }
+.callout strong { color: var(--coral); }
+
+.code-block { background: #1a1a2e; color: #d4d4d4; border-radius: var(--radius-md); padding: 16px 20px; margin-top: 10px; overflow-x: auto; font-family: "SF Mono","Fira Code",monospace; font-size: 12.5px; line-height: 1.85; }
+.code-block .kw { color: #c792ea; } .code-block .fn { color: #82aaff; } .code-block .str { color: #c3e88d; }
+.code-block .cm { color: #546e7a; font-style: italic; } .code-block .hl { color: #ffd23f; } .code-block .num { color: #f78c6c; }
+
+.diff-table { width: 100%; border-collapse: separate; border-spacing: 0; border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-card); margin: 16px 0; }
+.diff-table th { background: var(--teal-dark); color: white; padding: 12px 16px; font-size: 13px; font-weight: 800; text-align: left; }
+.diff-table td { padding: 12px 16px; font-size: 14px; border-bottom: 1px solid #eee; background: var(--white); }
+.diff-table tr:last-child td { border-bottom: none; }
+.diff-table .old { color: var(--coral); font-weight: 600; } .diff-table .new { color: var(--teal); font-weight: 600; } .diff-table .same { color: var(--text-muted); }
+
+.why-box { background: var(--teal-bg); border-radius: var(--radius-md); padding: 12px 16px; margin-top: 8px; }
+.why-box .q { font-weight: 800; font-size: 13px; color: var(--teal-dark); margin-bottom: 2px; }
+.why-box .a { font-size: 13px; color: var(--text-secondary); }
+
+.layers { position: relative; } .layers::before { content: ''; position: absolute; left: 19px; top: 0; bottom: 0; width: 2px; background: var(--teal-light); border-radius: 1px; }
+.layer { position: relative; padding-left: 44px; margin-bottom: 20px; }
+.layer-num { position: absolute; left: 0; top: 2px; width: 28px; height: 28px; border-radius: 50%; background: var(--teal); color: white; font-weight: 800; font-size: 12px; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-teal); z-index: 1; }
+
+.principle-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 20px; }
+@media (max-width: 640px) { .principle-grid { grid-template-columns: 1fr; } }
+.principle-card { background: var(--white); border-radius: var(--radius-lg); padding: 22px 18px; text-align: center; box-shadow: var(--shadow-card); transition: transform 0.25s ease, box-shadow 0.25s ease; }
+.principle-card:hover { transform: translateY(-3px); }
+.principle-card:nth-child(1):hover { box-shadow: var(--shadow-teal); }
+.principle-card:nth-child(2):hover { box-shadow: var(--shadow-gold); }
+.principle-card:nth-child(3):hover { box-shadow: 0 4px 20px rgba(239,108,74,0.35); }
+.principle-num { font-size: 34px; font-weight: 800; margin-bottom: 6px; }
+.principle-card:nth-child(1) .principle-num { color: var(--teal); } .principle-card:nth-child(2) .principle-num { color: var(--gold-dark); } .principle-card:nth-child(3) .principle-num { color: var(--coral); }
+.principle-card h4 { font-size: 14px; font-weight: 800; margin-bottom: 4px; }
+.principle-card p { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+
+.layer-diagram { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0; }
+@media (max-width: 640px) { .layer-diagram { grid-template-columns: 1fr; } }
+.layer-box { background: var(--white); border-radius: var(--radius-lg); padding: 20px; box-shadow: var(--shadow-card); }
+.layer-box.l1 { border: 2px solid var(--teal); } .layer-box.l2 { border: 2px dashed var(--coral); }
+.layer-box .layer-tag { display: inline-block; font-weight: 800; font-size: 10px; letter-spacing: 2px; padding: 2px 8px; border-radius: var(--radius-round); margin-bottom: 10px; }
+.layer-box.l1 .layer-tag { background: var(--teal-bg); color: var(--teal-dark); }
+.layer-box.l2 .layer-tag { background: #fde8e4; color: var(--coral); }
+.layer-box .cost { font-size: 11px; margin-top: 6px; }
+.layer-box.l1 .cost { color: var(--success); } .layer-box.l2 .cost { color: var(--coral); }
+
+.msg-trace { background: var(--white); border-radius: var(--radius-md); padding: 14px 18px; box-shadow: var(--shadow-sm); font-family: "SF Mono","Fira Code",monospace; font-size: 12px; line-height: 1.9; margin: 10px 0; }
+.msg-trace .role { font-weight: 700; }
+.msg-trace .role.user { color: var(--teal); }
+.msg-trace .role.assistant { color: var(--coral); }
+.msg-trace .label { font-family: -apple-system,sans-serif; font-size: 10px; font-weight: 800; letter-spacing: 1px; padding: 1px 8px; border-radius: var(--radius-round); display: inline-block; margin-right: 4px; }
+.msg-trace .label.call { background: #fde8e4; color: var(--coral); }
+.msg-trace .label.result { background: var(--teal-bg); color: var(--teal-dark); }
+
+.next-section { text-align: center; padding: 40px 0 16px; margin-top: 44px; border-top: 2px dashed var(--teal-light); }
+.next-arrow { display: inline-block; background: var(--gold); color: var(--teal-dark); font-weight: 800; padding: 11px 28px; border-radius: var(--radius-round); font-size: 14px; box-shadow: var(--shadow-gold); text-decoration: none; transition: transform 0.2s ease; letter-spacing: 1px; }
+.next-arrow:hover { transform: scale(1.05); }
+
+.mobile-nav-toggle { display: none; position: fixed; top: 12px; left: 12px; z-index: 200; width: 40px; height: 40px; border-radius: 50%; background: var(--teal); color: white; border: none; font-size: 18px; cursor: pointer; box-shadow: var(--shadow-teal); }
+@media (max-width: 768px) { .sidebar { transform: translateX(-100%); transition: transform 0.3s ease; width: 240px; } .sidebar.open { transform: translateX(0); } .main { margin-left: 0; padding: 56px 18px 64px; } .mobile-nav-toggle { display: flex; align-items: center; justify-content: center; } .hero h1 { font-size: 34px; } }
+</style>
+</head>
+<body>
+
+<button class="mobile-nav-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header"><div class="logo">⚡ Learn Claude Code</div><div class="badge">s05</div></div>
+  <a href="s04-subagent.html" class="sidebar-back">← s04: Subagent</a>
+  <ul class="sidebar-nav">
+    <li><a href="#s1"><span class="nav-num">1</span>问题：系统提示膨胀</a></li>
+    <li><a href="#s2"><span class="nav-num">2</span>两层加载方案</a></li>
+    <li><a href="#s3"><span class="nav-num">3</span>案例：有无 Skill</a></li>
+    <li><a href="#s4"><span class="nav-num">4</span>Skill 文件格式</a></li>
+    <li><a href="#s5"><span class="nav-num">5</span>SkillLoader 类</a></li>
+    <li><a href="#s6"><span class="nav-num">6</span>Layer 1 & Layer 2</a></li>
+    <li><a href="#s7"><span class="nav-num">7</span>代码拆解 & diff</a></li>
+    <li><a href="#s8"><span class="nav-num">8</span>核心认识</a></li>
+    <li><a href="#s9"><span class="nav-num">9</span>落地案例</a></li>
+  </ul>
+  <a href="index.html" class="sidebar-back sidebar-home-bottom"><span class="home-dot">🏠</span>课程首页</a>
+</aside>
+
+<div class="main"><div class="main-inner">
+
+<header class="hero">
+  <div class="hero-badge">HARNESS 105</div>
+  <h1>Skill <span class="accent">Loading</span></h1>
+  <div class="hero-motto">"用到什么知识，临时加载什么知识"</div>
+  <p class="hero-sub">不要让 Agent 背着整本百科全书走路。<br>让它知道有哪些书，用到哪本再翻开哪本。</p>
+</header>
+
+<!-- ====== MODULE 1 ====== -->
+<section class="section" id="s1">
+  <div class="section-header"><div class="step-num c1">1</div><h2>问题：System Prompt 不是免费午餐</h2></div>
+
+  <p style="color:var(--text-secondary); margin-bottom:16px;">
+    从 s01 到 s04，system prompt 一直都很短——"You are a coding agent. Use tools." 就一句。但在真实的 Agent 应用中，你需要让 Agent 懂很多东西：Git 工作流、测试规范、代码审查清单、API 设计指南、安全扫描规则、部署流程、文档风格……
+  </p>
+
+  <div class="card coral">
+    <h3>如果全部塞进 system prompt</h3>
+    <p>假设你有 10 个技能，每个的详细指南约 2000 token。全部塞进 system prompt：<strong>10 × 2000 = 20,000 token</strong>。</p>
+    <p style="margin-top:8px;">system prompt 是<strong>每次 API 调用都发送的</strong>。Agent 一次任务平均调用 10 次 API → 10 × 20,000 = <strong>200,000 token</strong> 消耗在这些技能知识上。</p>
+    <p style="margin-top:8px;">每次调用里，用户实际任务只占约 3,000 token。system prompt 占了 20,000 token——<strong>87% 的上下文窗口被"可能用得上"但"这次没用"的知识占据。</strong></p>
+  </div>
+
+  <div class="card" style="margin-top:14px;">
+    <h3>三个具体问题</h3>
+    <p><strong>① 浪费钱</strong>：每 1,000 token 都计费。10 次调用 × 20k = 200k token 浪费在无关知识上。如果 Claude Opus 的价格是 $15/百万 input token，这就是 $3 的无谓开销。</p>
+    <p style="margin-top:8px;"><strong>② 挤压有效上下文</strong>：system prompt 占得多 → 留给对话历史、文件内容、工具结果的空间就少。长任务更容易触发上下文溢出。</p>
+    <p style="margin-top:8px;"><strong>③ 稀释注意力</strong>：system prompt 里的每一条信息都在争夺 LLM 的注意力。20,000 token 的 system prompt 里，真正相关的 2,000 token 被淹没在 18,000 token 的噪声中。就像在 10 页纸里找 1 段话。</p>
+  </div>
+
+  <div class="callout">
+    <strong>核心矛盾：</strong>知识越多 → Agent 越能干，但知识越多 → system prompt 越大 → 成本越高、上下文越挤、注意力越散。<strong>我们需要一个让知识和成本脱钩的机制。</strong>
+  </div>
+</section>
+
+<!-- ====== MODULE 2 ====== -->
+<section class="section" id="s2">
+  <div class="section-header"><div class="step-num c2">2</div><h2>两层加载：把"目录"和"正文"分开</h2></div>
+
+  <p style="color:var(--text-secondary); margin-bottom:16px;">
+    s05 的核心洞见来自日常经验：你去图书馆，不是把所有书翻开摆在桌上。你先看目录卡片（便宜），找到需要的书，再翻开那本（贵）。两层加载就是把 system prompt 变成"目录卡片"，把 skill 正文变成"书"。
+  </p>
+
+  <div class="layer-diagram">
+    <div class="layer-box l1">
+      <div class="layer-tag">LAYER 1 — 始终在 system prompt</div>
+      <h4 style="font-size:15px; margin-bottom:6px;">Skill 名称 + 一句话描述</h4>
+      <div style="font-family:monospace; font-size:12px; line-height:1.8; color:#555;">
+        Skills available:<br>
+        &nbsp;&nbsp;- git: Git workflow helpers<br>
+        &nbsp;&nbsp;- test: Testing best practices<br>
+        &nbsp;&nbsp;- review: Code review checklist<br>
+        &nbsp;&nbsp;- api: REST API design guidelines<br>
+        &nbsp;&nbsp;- security: Security scanning rules<br>
+        &nbsp;&nbsp;...
+      </div>
+      <div class="cost">💰 成本：~100 token/skill × 10 = ~1,000 token</div>
+    </div>
+    <div class="layer-box l2">
+      <div class="layer-tag">LAYER 2 — 模型调用 load_skill 时才注入</div>
+      <h4 style="font-size:15px; margin-bottom:6px;">完整 Skill 正文（tool_result）</h4>
+      <div style="font-family:monospace; font-size:12px; line-height:1.8; color:#555;">
+        &lt;skill name="review"&gt;<br>
+        &nbsp;&nbsp;## Code Review Checklist<br>
+        &nbsp;&nbsp;### 1. Naming<br>
+        &nbsp;&nbsp;- Variables: snake_case<br>
+        &nbsp;&nbsp;- Classes: PascalCase<br>
+        &nbsp;&nbsp;### 2. Error Handling<br>
+        &nbsp;&nbsp;...
+      </div>
+      <div class="cost">💰 成本：~2,000 token/skill，但只在用到时加载 1 次</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px;">
+    <h3>同一个 10-skill 场景，成本对比</h3>
+    <table style="width:100%; border-collapse:collapse; font-size:14px; margin-top:8px;">
+      <tr style="border-bottom:1px solid #eee;"><td style="padding:8px; font-weight:700;">方案</td><td style="padding:8px; font-weight:700;">System Prompt</td><td style="padding:8px; font-weight:700;">每次调用的有效上下文</td></tr>
+      <tr style="border-bottom:1px solid #eee;"><td style="padding:8px; color:var(--coral);">全塞进 system</td><td style="padding:8px; color:var(--coral);">20,000 token</td><td style="padding:8px; color:var(--coral);">被严重压缩</td></tr>
+      <tr><td style="padding:8px; color:var(--success);">两层加载</td><td style="padding:8px; color:var(--success);">~1,000 token</td><td style="padding:8px; color:var(--success);">95% 的空间留给任务</td></tr>
+    </table>
+    <p style="margin-top:10px;">而且这个节省<strong>随 skill 数量线性放大</strong>：20 个 skill → 全塞 40,000 token vs 两层 ~2,000 token。skill 越多，两层模式的优势越大。</p>
+  </div>
+
+  <div class="callout">
+    <strong>设计哲学：</strong>第一层让你<strong>知道有什么</strong>（awareness），第二层让你<strong>获得详情</strong>（deep knowledge）。两个完全不同的成本等级，承载两种完全不同的信息需求。
+  </div>
+</section>
+
+<!-- ====== MODULE 3 ====== -->
+<section class="section" id="s3">
+  <div class="section-header"><div class="step-num c3">3</div><h2>案例：有 Skill Loading 和没有的区别</h2></div>
+
+  <p style="color:var(--text-secondary); margin-bottom:16px;">
+    任务：<strong>"帮我做一次代码审查，检查 auth.py 的安全性和可读性"</strong>。假设项目有 8 个 skill：git, test, review, api-design, security, deploy, doc, cicd。
+  </p>
+
+  <div class="card coral">
+    <h3>场景 A：没有两层加载，全塞 system prompt</h3>
+    <p>每次 API 调用，system prompt 携带 8 个 skill × 2000 token = 16,000 token。</p>
+    <p style="margin-top:8px;"><strong>第 1 轮</strong>：LLM 收到 system（16k 包含全部 skill）+ 用户任务 + auth.py 内容（2k）→ 共 18k+ token。<br>LLM 需要在 16k 的 system prompt 里找到 review 和 security 的指令——它们占了 system 的 4k/16k = 25%，被其余 12k 无关内容包围。</p>
+    <p style="margin-top:8px;"><strong>第 3 轮</strong>：对话历史已经累积了前几轮的工具结果，加上 16k 的 system prompt → 上下文窗口更紧张。</p>
+    <p style="margin-top:8px;"><strong>结果</strong>：LLM 可能漏掉 review skill 里的某些检查项——不是它不努力，是它的注意力被 system prompt 里的 deploy 和 cicd 指令稀释了。</p>
+  </div>
+
+  <div class="card" style="margin-top:14px;">
+    <h3>场景 B：有两层加载，按需注入</h3>
+    <div class="msg-trace">
+      <span style="color:var(--text-muted);">【第 1 轮 API 调用】</span><br>
+      <span class="role user">system</span>: "You are a coding agent... Skills: git, test, review, api, security, deploy, doc, cicd" <span style="color:var(--success);">(~800 token)</span><br>
+      <span class="role user">user</span>: "帮我做代码审查，检查 auth.py"<br>
+      ↓<br>
+      <span class="role assistant">assistant</span>: <span class="label call">tool_use</span> <strong>load_skill("review")</strong> & <strong>load_skill("security")</strong>
+    </div>
+    <div class="msg-trace" style="margin-top:8px;">
+      <span style="color:var(--text-muted);">【第 2 轮 API 调用】</span><br>
+      <span class="role user">user</span>: <span class="label result">tool_result</span> &lt;skill name="review"&gt; 完整审查清单 &lt;/skill&gt; <span style="color:var(--success);">(2,000 token)</span><br>
+      <span class="role user">user</span>: <span class="label result">tool_result</span> &lt;skill name="security"&gt; 完整安全检查 &lt;/skill&gt; <span style="color:var(--success);">(2,000 token)</span><br>
+      ↓<br>
+      <span class="role assistant">assistant</span>: 现在有了详细的审查清单，开始逐项检查 auth.py...
+    </div>
+    <p style="margin-top:10px;"><strong>总成本</strong>：第 1 轮 system(800) + 第 2 轮 system(800) + load_skill 结果(4,000) = <strong>5,600 token</strong>。</p>
+    <p>相比全塞模式的 16,000 token/轮 × 5 轮 = 80,000 token，<strong>节省了 93%</strong>。而且 LLM 的注意力聚焦在 review 和 security 上，不被 deploy 和 cicd 干扰。</p>
+  </div>
+
+  <div class="why-box" style="margin-top:12px;"><div class="q">💡 两层加载为什么有效？不是技术原因，是认知原因</div><div class="a">人类专家也是这样工作的——你不会在脑子里同时激活所有知识。你根据当前任务，从记忆里调取相关的知识。Skill Loading 就是让 LLM 拥有这种"按需调取"的能力。Layer 1 告诉它有哪些可选，Layer 2 让它取到详情。</div></div>
+</section>
+
+<!-- ====== MODULE 4 ====== -->
+<section class="section" id="s4">
+  <div class="section-header"><div class="step-num c4">4</div><h2>Skill 文件格式：YAML Frontmatter + Markdown</h2></div>
+
+  <p style="color:var(--text-secondary); margin-bottom:16px;">
+    s05 选择了最通用的文件格式：Markdown 文件 + YAML 头部元数据。不需要数据库、不需要 API、不需要配置中心——<strong>就是文件夹里的 .md 文件</strong>。
+  </p>
+
+  <div class="card">
+    <h3>目录结构：一个目录 = 一个 Skill</h3>
+    <div class="code-block">
+skills/
+├── <span class="hl">git/</span>
+│&nbsp;&nbsp; └── SKILL.md          <span class="cm">← 文件名固定为 SKILL.md</span>
+├── <span class="hl">test/</span>
+│&nbsp;&nbsp; └── SKILL.md          <span class="cm">← 目录名 = skill 名</span>
+├── <span class="hl">review/</span>
+│&nbsp;&nbsp; └── SKILL.md          <span class="cm">← SkillLoader 递归扫描 rglob("SKILL.md")</span>
+└── <span class="hl">security/</span>
+ &nbsp;&nbsp; └── SKILL.md
+    </div>
+    <p style="margin-top:8px;">文件名统一为 <code>SKILL.md</code>，目录名作为默认的 skill 名称。这样一眼就能看出每个 skill 是什么，不需要打开文件。</p>
+  </div>
+
+  <div class="card gold" style="margin-top:14px;">
+    <h3>文件内容：YAML 头 + Markdown 正文</h3>
+    <div class="code-block">
+<span class="cm"># skills/review/SKILL.md 的完整内容：</span>
+---
+<span class="hl">name</span>: review                         <span class="cm">← 可选：覆盖目录名作为 skill 名</span>
+<span class="hl">description</span>: >-                      <span class="cm">← Layer 1 用的描述文本</span>
+  Code review checklist covering
+  naming, error handling, performance,
+  security, and readability.
+<span class="hl">tags</span>: quality, review, checklist      <span class="cm">← 可选标签，可用于分类/搜索</span>
+---
+
+<span class="cm">← --- 以下是正文，模型调用 load_skill 时才获取 →</span>
+
+<span class="str"># Code Review Checklist</span>
+
+<span class="str">## 1. Naming Conventions</span>
+- Variables and functions use snake_case
+- Classes use PascalCase
+- Constants use UPPER_SNAKE_CASE
+
+<span class="str">## 2. Error Handling</span>
+- All exceptions are either caught with specific handlers
+  or documented in the function's docstring
+- Never use bare `except:` without specifying exception types
+
+<span class="str">## 3. Performance</span>
+- No O(n²) loops on potentially large datasets
+- Database queries are not inside loops (N+1 problem)
+    </div>
+  </div>
+
+  <div class="card sky" style="margin-top:14px;">
+    <h3>为什么选择这个格式？</h3>
+    <p><strong>① 人可读</strong>：Markdown 是最通用的文档格式。非程序员也能写、能改。</p>
+    <p><strong>② 机器可解析</strong>：YAML frontmatter 有成熟的解析库。正则表达式 <code>^---\n(.*?)\n---\n(.*)</code> 一行拆开。</p>
+    <p><strong>③ 无依赖</strong>：不需要数据库、不需要 API、不需要额外的服务。文件系统就是存储。</p>
+    <p><strong>④ 版本控制友好</strong>：.md 文件放进 git 仓库，改动有历史、有 diff、有 code review。</p>
+    <p style="margin-top:8px;"><strong>⑤ 动态加载</strong>：加一个新 skill 就是新建一个目录和文件。重启 Agent，SkillLoader 自动扫描到它。不需要改任何代码。</p>
+  </div>
+</section>
+
+<!-- ====== MODULE 5 ====== -->
+<section class="section" id="s5">
+  <div class="section-header"><div class="step-num c1">5</div><h2>SkillLoader 类：扫描、解析、提供两个接口</h2></div>
+
+  <p style="color:var(--text-secondary); margin-bottom:16px;">
+    SkillLoader 是整个 s05 的核心类。它只有 ~50 行代码，但做了四件事：扫描文件 → 解析 frontmatter → 提供描述列表 → 提供完整内容。
+  </p>
+
+  <div class="card">
+    <h3>① 扫描：递归查找所有 SKILL.md</h3>
+    <div class="code-block">
+<span class="kw">def</span> <span class="fn">_load_all</span>(self):
+    <span class="kw">for</span> f <span class="kw">in</span> <span class="kw">sorted</span>(self.skills_dir.<span class="fn">rglob</span>(<span class="str">"SKILL.md"</span>)):
+        text = f.<span class="fn">read_text</span>()
+        meta, body = self.<span class="fn">_parse_frontmatter</span>(text)
+        name = meta.<span class="fn">get</span>(<span class="str">"name"</span>, f.parent.name)
+        self.skills[name] = {<span class="str">"meta"</span>: meta, <span class="str">"body"</span>: body, <span class="str">"path"</span>: <span class="kw">str</span>(f)}
+    </div>
+    <p style="margin-top:6px;"><code>rglob("SKILL.md")</code> 是 Python 的递归 glob——它会遍历 <code>skills/</code> 下的所有子目录，找到每一个 SKILL.md。<code>sorted()</code> 保证加载顺序稳定（按目录名排序）。</p>
+    <p>如果 YAML 里没有 <code>name</code> 字段，默认用目录名作为 skill 名。这意味着<strong>最简情况下，你只需要创建一个目录并在里面放一个 SKILL.md，不需要写 YAML。</strong></p>
+  </div>
+
+  <div class="card gold" style="margin-top:14px;">
+    <h3>② 解析：一行正则拆开 YAML 头和正文</h3>
+    <div class="code-block">
+<span class="kw">def</span> <span class="fn">_parse_frontmatter</span>(self, text):
+    match = re.<span class="fn">match</span>(<span class="kw">r</span><span class="str">"^---\n(.*?)\n---\n(.*)"</span>, text, re.DOTALL)
+    <span class="kw">if</span> <span class="kw">not</span> match:
+        <span class="kw">return</span> {}, text                     <span class="cm"># 没有 frontmatter → 全文作为正文</span>
+    meta = yaml.<span class="fn">safe_load</span>(match.<span class="fn">group</span>(<span class="num">1</span>)) <span class="kw">or</span> {}
+    <span class="kw">return</span> meta, match.<span class="fn">group</span>(<span class="num">2</span>).<span class="fn">strip</span>()
+    </div>
+    <p style="margin-top:6px;">正则 <code>^---\n(.*?)\n---\n(.*)</code> 解释：</p>
+    <ul>
+      <li><code>^---</code> — 匹配文件开头的三个横线</li>
+      <li><code>(.*?)</code> — 捕获 YAML 内容（非贪婪，到下一个 <code>---</code> 就停）</li>
+      <li><code>---</code> — 匹配第二个三个横线</li>
+      <li><code>(.*)</code> — 捕获剩余所有内容 = 正文</li>
+    </ul>
+    <p style="margin-top:6px;"><code>re.DOTALL</code> 让 <code>.</code> 也能匹配换行符，这样正文里的多行内容能被完整捕获。</p>
+    <p>如果文件没有 frontmatter（不以 <code>---</code> 开头），<code>match</code> 为 None → 返回空元数据 + 全文作为正文。这样<strong>最简单的情况下，一个纯 Markdown 文件也能作为 skill 加载</strong>，只是没有 Layer 1 的描述信息。</p>
+  </div>
+
+  <div class="card coral" style="margin-top:14px;">
+    <h3>③ 两个接口：get_descriptions() 和 get_content(name)</h3>
+    <p>这是 SkillLoader 对外暴露的两个方法，分别对应 Layer 1 和 Layer 2：</p>
+    <div class="code-block">
+<span class="cm"># Layer 1：返回所有 skill 的简短描述（约 100 token/skill）</span>
+<span class="kw">def</span> <span class="fn">get_descriptions</span>(self) -> <span class="kw">str</span>:
+    <span class="kw">for</span> name, skill <span class="kw">in</span> self.skills.<span class="fn">items</span>():
+        desc = skill[<span class="str">"meta"</span>].<span class="fn">get</span>(<span class="str">"description"</span>, <span class="str">"No description"</span>)
+        <span class="kw">yield</span> <span class="kw">f</span><span class="str">"  - {name}: {desc}"</span>
+
+<span class="cm"># Layer 2：返回指定 skill 的完整正文（约 2000 token/skill）</span>
+<span class="kw">def</span> <span class="fn">get_content</span>(self, name: <span class="kw">str</span>) -> <span class="kw">str</span>:
+    skill = self.skills.<span class="fn">get</span>(name)
+    <span class="kw">if</span> <span class="kw">not</span> skill:
+        <span class="kw">return</span> <span class="kw">f</span><span class="str">"Error: Unknown skill '{name}'"</span>
+    <span class="kw">return</span> <span class="kw">f</span><span class="str">"&lt;skill name=\"{name}\"&gt;\n{skill['body']}\n&lt;/skill&gt;"</span>
+    </div>
+    <p style="margin-top:8px;">注意 <code>get_content</code> 用 <code>&lt;skill&gt;</code> XML 标签包裹正文。这不是必须的，但它有两个好处：① 让 LLM 清楚地知道"这是 skill 的边界"；② 如果一次加载了多个 skill，标签帮助区分它们。</p>
+  </div>
+</section>
+
+<!-- ====== MODULE 6 ====== -->
+<section class="section" id="s6">
+  <div class="section-header"><div class="step-num c2">6</div><h2>Layer 1 & Layer 2 在运行时怎么协作</h2></div>
+
+  <div class="card">
+    <h3>Layer 1：System Prompt 动态生成</h3>
+    <p>s05 的 system prompt 不再是写死的字符串，而是一个 f-string，嵌入了 <code>SKILL_LOADER.get_descriptions()</code> 的返回值：</p>
+    <div class="code-block">
+SYSTEM = <span class="kw">f</span><span class="str">"""You are a coding agent at {WORKDIR}.
+Use load_skill to access specialized knowledge before tackling unfamiliar topics.
+
+Skills available:
+{SKILL_LOADER.get_descriptions()}"""</span>
+    </div>
+    <p style="margin-top:8px;">启动时，SkillLoader 扫描完 skills/ 目录后，这行代码运行一次。system prompt 里包含的就是当前所有 skill 的名称和一句话描述。</p>
+    <p><strong>加新 skill 的效果</strong>：在 <code>skills/deploy/SKILL.md</code> 放一个新文件 → 重启 Agent → system prompt 自动多一行 <code>- deploy: Deployment workflow and checklist</code>。没有改任何 Python 代码。</p>
+  </div>
+
+  <div class="card gold" style="margin-top:14px;">
+    <h3>Layer 2：load_skill 工具 — 和读文件一样的机制</h3>
+    <p><code>load_skill</code> 在 dispatch map 里就是一行。它和 <code>read_file</code> 在机制上<strong>完全一样</strong>——都是 "LLM 调用 → handler 执行 → 结果作为 tool_result 注入 messages"：</p>
+    <div class="code-block">
+TOOL_HANDLERS = {
+    <span class="str">"bash"</span>: ...,
+    <span class="str">"read_file"</span>: <span class="kw">lambda</span> **kw: <span class="fn">run_read</span>(kw[<span class="str">"path"</span>], kw.<span class="fn">get</span>(<span class="str">"limit"</span>)),
+    <span class="hl">"load_skill"</span>: <span class="kw">lambda</span> **kw: SKILL_LOADER.<span class="fn">get_content</span>(kw[<span class="str">"name"</span>]),
+    <span class="cm"># ↑ 和 read_file 一样的 dispatch 模式。handler 不同，机制相同。</span>
+}
+    </div>
+    <p style="margin-top:8px;"><strong>这意味着什么？</strong>LLM 不需要知道 skill 是"特殊的"。对它来说，<code>load_skill("review")</code> 和 <code>read_file("auth.py")</code> 是一样的——调一个工具，拿到一段文本，基于这段文本继续思考。这是 s05 最优雅的地方：<strong>知识注入和文件读取共用同一套机制。</strong></p>
+  </div>
+
+  <div class="card coral" style="margin-top:14px;">
+    <h3>跟读数据流：一次完整的 load_skill 过程</h3>
+    <p>假设用户说"帮我审查 auth.py"。LLM 看到 system prompt 里有 skill 列表，决定需要 review skill：</p>
+    <div class="msg-trace">
+      <span style="color:var(--text-muted);">LLM 的 tool_use block：</span><br>
+      {<span class="str">"type"</span>: <span class="str">"tool_use"</span>, <span class="str">"name"</span>: <span class="hl">"load_skill"</span>, <span class="str">"input"</span>: {<span class="hl">"name"</span>: <span class="str">"review"</span>}}
+    </div>
+    <p style="margin-top:8px;">↓ <strong>Harness dispatch</strong>：<code>TOOL_HANDLERS.get("load_skill")(name="review")</code></p>
+    <p style="margin-top:4px;">↓ <strong>SkillLoader.get_content("review")</strong>：从 <code>self.skills["review"]</code> 取出 body → 包裹在 <code>&lt;skill&gt;</code> 标签中 → 返回字符串</p>
+    <div class="msg-trace" style="margin-top:8px;">
+      <span style="color:var(--text-muted);">注入到 messages 的 tool_result：</span><br>
+      {<span class="str">"type"</span>: <span class="str">"tool_result"</span>, <span class="str">"tool_use_id"</span>: <span class="str">"toolu_001"</span>,<br>
+      &nbsp;<span class="str">"content"</span>: <span class="str">"&lt;skill name=\"review\"&gt;\n# Code Review Checklist\n## 1. Naming..."</span>}
+    </div>
+    <p style="margin-top:8px;">↓ <strong>下一轮 API 调用</strong>：这条 tool_result 作为 <code>role: "user"</code> 的消息出现在 messages 末尾。LLM 看到了完整的 review 清单。</p>
+    <p style="margin-top:8px;">↓ <strong>LLM 继续工作</strong>：现在有了详细指南，它开始逐项检查 auth.py——命名规范 ✓、错误处理 ✓、性能问题 ✓。</p>
+  </div>
+</section>
+
+<!-- ====== MODULE 7 ====== -->
+<section class="section" id="s7">
+  <div class="section-header"><div class="step-num c3">7</div><h2>代码拆解 & s04 vs s05</h2></div>
+
+  <div class="layers">
+    <div class="layer"><div class="layer-num">A</div>
+      <div class="card"><h3>SkillLoader 类（~50 行，新增）</h3>
+      <p>递归扫描 skills/ 目录下的 SKILL.md 文件 → 正则解析 YAML frontmatter → 存入内存字典。提供两个方法：<code>get_descriptions()</code> 返回轻量目录（用于 system prompt），<code>get_content(name)</code> 返回完整正文（用于 tool_result）。</p>
+      <p style="margin-top:6px;">最精妙的设计：<strong>如果文件没有 frontmatter，也能加载</strong>——将全文作为正文，元数据为空，目录名作为 skill 名。零配置即可用。</p></div>
+    </div>
+    <div class="layer"><div class="layer-num">B</div>
+      <div class="card gold"><h3>动态 System Prompt（改动 ~5 行）</h3>
+      <p>从写死的字符串变成 f-string 嵌入 <code>SKILL_LOADER.get_descriptions()</code>。加 skill 不改代码——只改文件系统。这呼应了 s05 的核心哲学：<strong>配置和数据应该放在文件里，而不是代码里。</strong></p></div>
+    </div>
+    <div class="layer"><div class="layer-num">C</div>
+      <div class="card coral"><h3>load_skill 工具（dispatch map 加 1 行）</h3>
+      <p>和 s02/s03/s04 的每一个工具注册方式完全相同。handler 是 <code>SKILL_LOADER.get_content(name)</code>，返回的文本作为 tool_result 注入 messages。<strong>知识注入和文件读取使用同一套 tool_result 管道</strong>——这是 s05 最优雅的架构选择。</p></div>
+    </div>
+  </div>
+
+  <table class="diff-table" style="margin-top:20px;">
+    <thead><tr><th>组件</th><th>s04</th><th>s05</th></tr></thead>
+    <tbody>
+      <tr><td style="font-weight:800;">System Prompt</td><td class="old">静态字符串（~50 token）</td><td class="new">动态生成，嵌入 skill 目录（~1000 token）</td></tr>
+      <tr><td style="font-weight:800;">知识管理</td><td class="old">无</td><td class="new">skills/*/SKILL.md，文件系统即知识库</td></tr>
+      <tr><td style="font-weight:800;">新增类</td><td class="old">—</td><td class="new">SkillLoader（扫描+解析+提供接口）</td></tr>
+      <tr><td style="font-weight:800;">新增工具</td><td class="old">task（子 agent）</td><td class="new">load_skill（按需知识）</td></tr>
+      <tr><td style="font-weight:800;">知识注入路径</td><td class="old">—</td><td class="new">Layer 1: system prompt / Layer 2: tool_result</td></tr>
+      <tr><td style="font-weight:800;">可扩展性</td><td class="old">改代码加工具</td><td class="new">加文件加 skill，不改代码</td></tr>
+      <tr><td style="font-weight:800;">Agent Loop</td><td colspan="2" class="same">完全不变</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ====== MODULE 8 ====== -->
+<section class="section" id="s8">
+  <div class="section-header"><div class="step-num c4">8</div><h2>从 s05 带走的三个核心认识</h2></div>
+
+  <div class="principle-grid">
+    <div class="principle-card"><div class="principle-num">01</div><h4>知识分层，按热度对待</h4><p>热知识（有什么可用的）放 system prompt——始终可见、成本低。冷知识（具体怎么做）放 tool_result——用到才加载、成本高但精准。</p></div>
+    <div class="principle-card"><div class="principle-num">02</div><h4>配置优于代码</h4><p>skill 是 Markdown 文件，不是 Python 代码。加 skill 不需要改代码、不需要重新部署逻辑。文件系统就是配置中心。</p></div>
+    <div class="principle-card"><div class="principle-num">03</div><h4>复用同一套管道</h4><p>知识注入（load_skill）和文件读取（read_file）共用 tool_result 机制。不给知识搞特殊通道——统一的工具调用管道让架构保持简洁。</p></div>
+  </div>
+</section>
+
+<!-- ====== MODULE 9 ====== -->
+<section class="section" id="s9">
+  <div class="section-header"><div class="step-num c1">9</div><h2>落地案例：Skill Loading 在真实 AI 产品中的应用</h2></div>
+
+  <div class="card">
+    <h3>📂 Claude Code 的 Skill 系统</h3>
+    <p>Claude Code 的 <code>.claude/skills/</code> 目录和 s05 的 <code>skills/</code> 目录是同一个设计。你在 Claude Code 里用的 <code>/code-review</code>、<code>/simplify</code> 等 slash command，底层就是 SKILL.md 文件被 SkillLoader 加载。</p>
+    <p style="margin-top:6px;">Claude Code 在每次对话开始时，会自动扫描 skills 目录，把 skill 名称列表放进 system prompt（Layer 1）。当你提到相关任务时，Claude 会自动加载对应的 skill 全文（Layer 2）。<strong>你写的每一个 SKILL.md，都直接参与了 Claude 的决策过程。</strong></p>
+  </div>
+
+  <div class="card gold" style="margin-top:14px;">
+    <h3>🔌 MCP Server 的工具注册</h3>
+    <p>MCP（Model Context Protocol）Server 连接时，先发送一个轻量的"工具清单"（名称 + schema ≈ Layer 1）。工具被调用时才返回完整输出（≈ Layer 2）。原理和 s05 完全一致——只是 MCP 的两层是"工具 schema vs 工具执行结果"，s05 的两层是"skill 元数据 vs skill 正文"。</p>
+  </div>
+
+  <div class="card sky" style="margin-top:14px;">
+    <h3>🧠 RAG 的"确定性版本"</h3>
+    <p>RAG（检索增强生成）让 LLM 从知识库中模糊搜索相关内容。s05 的 Skill Loading 可以看作<strong>"确定性 RAG"</strong>——LLM 精确知道要加载哪个 skill，直接取全文，不做模糊检索。</p>
+    <p style="margin-top:6px;">在你的 Agent 项目中：结构化知识（检查清单、工作流、模板）用 s05 模式。非结构化知识（历史文档、FAQ、知识库文章）用 RAG。<strong>两者互补，不是替代。</strong></p>
+  </div>
+
+  <div class="callout" style="margin-top:20px;">
+    <strong>核心迁移：</strong>设计 Agent 的知识系统时，问自己三个问题：① 哪些知识是"几乎所有任务都要用"的？→ 塞 system prompt。② 哪些是"特定场景才用"的？→ 做成 skill，用到才加载。③ 哪些是"不知道什么时候会用到"的？→ 用 RAG 检索。三层知识架构，各司其职。
+  </div>
+</section>
+
+<section class="next-section">
+  <p style="color:var(--text-muted); margin-bottom:14px; font-size:14px;">
+    s05 解决了知识注入的成本问题，但 Agent 对话还是会越来越长。<br>
+    <strong>s06：怎么在上下文满了的时候，优雅地"腾地方"？</strong>
+  </p>
+  <a href="s06-context-compact.html" class="next-arrow">s06: Context Compact →</a>
+</section>
+
+</div></div>
+
+<script>
+(function() {
+  const navLinks = document.querySelectorAll('.sidebar-nav a[href^="#"]');
+  const sections = [];
+  navLinks.forEach(a => {
+    const id = a.getAttribute('href').substring(1);
+    const el = document.getElementById(id);
+    if (el) sections.push({el, a});
+  });
+  function update() {
+    let current = sections[0];
+    for (const s of sections) {
+      if (s.el.getBoundingClientRect().top <= 120) current = s;
+    }
+    navLinks.forEach(a => a.classList.remove('active'));
+    if (current) { current.a.classList.add('active'); current.a.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
+  }
+  window.addEventListener('scroll', update, {passive: true});
+  update();
+  document.querySelectorAll('.sidebar a').forEach(a => {
+    a.addEventListener('click', () => document.getElementById('sidebar').classList.remove('open'));
+  });
+})();
+</script>
+</body>
+</html>

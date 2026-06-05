@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>s11: Autonomous Agents — Learn Claude Code</title>
+<style>
+:root{--teal:#2BA8A2;--teal-light:#3CC4BD;--teal-dark:#1E8C86;--teal-bg:#E8F6F5;--gold:#FFD23F;--gold-dark:#E6B800;--coral:#EF6C4A;--coral-dark:#D45233;--cream:#FFF8E7;--sky:#5DADE2;--surface:#EFF8F7;--white:#FFFFFF;--success:#27AE60;--error:#E74C3C;--warning:#F39C12;--text:#1a1a2e;--text-secondary:#555;--text-muted:#888;--shadow-teal:0 4px 20px rgba(43,168,162,0.30);--shadow-gold:0 4px 20px rgba(255,210,63,0.40);--shadow-card:0 4px 20px rgba(43,168,162,0.10);--radius-sm:8px;--radius-md:16px;--radius-lg:24px;--radius-round:999px;--nav-width:210px}
+*{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--surface);color:var(--text);line-height:1.8}
+.sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--nav-width);background:var(--white);border-right:2px dashed var(--teal-light);padding:20px 0;z-index:100;overflow-y:auto;box-shadow:2px 0 20px rgba(0,0,0,0.04)}
+.sidebar-header{padding:0 18px 14px;border-bottom:2px dashed var(--teal-light);margin-bottom:12px}
+.sidebar-header .logo{font-weight:800;font-size:14px;color:var(--teal-dark);letter-spacing:1px;display:flex;align-items:center;gap:6px}
+.sidebar-header .badge{display:inline-block;margin-top:6px;background:var(--gold);color:var(--teal-dark);font-weight:800;font-size:10px;padding:2px 10px;border-radius:var(--radius-round);letter-spacing:2px}
+.sidebar-nav{list-style:none;padding:0 10px}
+.sidebar-nav a{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:var(--radius-sm);font-size:12px;font-weight:600;color:var(--text-secondary);text-decoration:none;transition:all 0.2s ease}
+.sidebar-nav a:hover{background:var(--teal-bg);color:var(--teal-dark)}.sidebar-nav a.active{background:var(--teal);color:white;box-shadow:var(--shadow-teal)}
+.sidebar-nav .nav-num{width:18px;height:18px;border-radius:50%;background:var(--teal-bg);color:var(--teal-dark);font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sidebar-nav a.active .nav-num{background:rgba(255,255,255,0.25);color:white}
+.sidebar-back{display:flex;align-items:center;gap:6px;padding:6px 10px;margin:0 10px 4px;font-size:11px;font-weight:600;color:var(--text-muted);text-decoration:none;border-radius:var(--radius-md);transition:all 0.2s ease}
+.sidebar-back:hover{background:var(--teal-bg);color:var(--teal-dark)}.sidebar-back .home-dot{width:22px;height:22px;border-radius:var(--radius-sm);background:var(--teal-bg);display:flex;align-items:center;justify-content:center;font-size:12px;transition:all 0.25s ease}
+.sidebar-back:hover .home-dot{background:var(--teal);transform:scale(1.1)}.sidebar-home-bottom{margin-top:8px!important;padding-top:10px!important;border-top:2px dashed var(--teal-light)}
+.main{margin-left:var(--nav-width);padding:48px 40px 80px;display:flex;justify-content:center}.main-inner{max-width:780px;width:100%}
+.hero{text-align:center;padding:32px 0 44px}.hero-badge{display:inline-block;background:var(--teal-bg);color:var(--teal-dark);font-weight:800;font-size:13px;padding:5px 18px;border-radius:var(--radius-round);letter-spacing:3px;margin-bottom:20px;border:2px dashed var(--teal)}
+.hero h1{font-size:48px;font-weight:800;color:var(--teal-dark);margin-bottom:12px}.hero h1 .accent{color:var(--coral)}
+.hero-motto{font-size:16px;color:var(--teal);font-weight:700;margin-bottom:8px}.hero-sub{font-size:15px;color:var(--text-secondary);max-width:580px;margin:0 auto}
+.section{margin-top:52px;scroll-margin-top:24px}.section-header{display:flex;align-items:center;gap:10px;margin-bottom:24px;padding-bottom:14px;border-bottom:3px dashed var(--teal-light)}
+.section-header .step-num{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;color:white;box-shadow:var(--shadow-teal);flex-shrink:0}.c1{background:var(--teal)}.c2{background:var(--gold-dark)}.c3{background:var(--coral)}.c4{background:var(--sky)}
+.section-header h2{font-size:22px;font-weight:800;color:var(--teal-dark)}
+.card{background:var(--white);border-radius:var(--radius-lg);padding:22px 26px;margin-bottom:16px;box-shadow:var(--shadow-card);border-left:5px solid var(--teal)}.card.gold{border-left-color:var(--gold)}.card.coral{border-left-color:var(--coral)}.card.sky{border-left-color:var(--sky)}
+.card h3{font-size:17px;font-weight:800;color:var(--teal-dark);margin-bottom:8px}.card h4{font-size:15px;font-weight:700;color:var(--teal-dark);margin:12px 0 6px}
+.card p{font-size:14px;color:var(--text-secondary);margin-bottom:6px}.card p:last-child{margin-bottom:0}
+.card code{background:var(--teal-bg);color:var(--teal-dark);padding:1px 6px;border-radius:3px;font-size:12px;font-weight:600;font-family:"SF Mono","Fira Code",monospace}
+.callout{background:var(--cream);border:2px dashed var(--gold);border-radius:var(--radius-md);padding:14px 18px;margin:14px 0;font-size:14px}.callout strong{color:var(--coral)}.callout.big{font-size:16px;padding:20px 24px;text-align:center}
+.code-dual{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}@media(max-width:640px){.code-dual{grid-template-columns:1fr}}
+.code-block{background:#1a1a2e;color:#d4d4d4;border-radius:var(--radius-md);padding:14px 18px;margin-top:6px;overflow-x:auto;font-family:"SF Mono","Fira Code",monospace;font-size:12px;line-height:1.8}
+.code-block .kw{color:#c792ea}.code-block .fn{color:#82aaff}.code-block .str{color:#c3e88d}.code-block .cm{color:#546e7a;font-style:italic}.code-block .hl{color:#ffd23f}
+.code-dual .col-label{font-family:-apple-system,sans-serif;font-size:11px;font-weight:800;letter-spacing:2px;padding:3px 10px;border-radius:var(--radius-round);display:inline-block;margin-bottom:6px}
+.code-dual .cn .col-label{background:var(--teal-bg);color:var(--teal-dark)}.code-dual .en .col-label{background:#f0f0f0;color:#555}
+.why-box{background:var(--teal-bg);border-radius:var(--radius-md);padding:12px 16px;margin-top:8px}.why-box .q{font-weight:800;font-size:13px;color:var(--teal-dark);margin-bottom:4px}.why-box .a{font-size:13px;color:var(--text-secondary)}
+.lifecycle{display:flex;flex-direction:column;align-items:center;gap:0;margin:16px 0}
+.lc-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:center}
+.lc-node{background:var(--white);border-radius:var(--radius-md);padding:14px 20px;box-shadow:var(--shadow-sm);text-align:center;font-size:14px;font-weight:700}
+.lc-node.work{border:2px solid var(--teal)}.lc-node.idle{border:2px solid var(--sky)}.lc-node.shutdown{border:2px solid var(--coral)}
+.lc-arrow{color:var(--teal);font-size:18px;margin:4px 0}.lc-label{color:var(--text-muted);font-size:11px;margin:2px 0}
+.principle-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:20px}@media(max-width:640px){.principle-grid{grid-template-columns:1fr}}
+.principle-card{background:var(--white);border-radius:var(--radius-lg);padding:22px 18px;text-align:center;box-shadow:var(--shadow-card)}.principle-num{font-size:34px;font-weight:800;margin-bottom:6px}.principle-card:nth-child(1) .principle-num{color:var(--teal)}.principle-card:nth-child(2) .principle-num{color:var(--gold-dark)}.principle-card:nth-child(3) .principle-num{color:var(--coral)}.principle-card h4{font-size:14px;font-weight:800;margin-bottom:6px}.principle-card p{font-size:13px;color:var(--text-secondary);line-height:1.65}
+.diff-table{width:100%;border-collapse:separate;border-spacing:0;border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow-card);margin:16px 0}
+.diff-table th{background:var(--teal-dark);color:white;padding:12px 16px;font-size:13px;font-weight:800;text-align:left}
+.diff-table td{padding:12px 16px;font-size:14px;border-bottom:1px solid #eee;background:var(--white)}.diff-table tr:last-child td{border-bottom:none}
+.diff-table .old{color:var(--coral);font-weight:600}.diff-table .new{color:var(--teal);font-weight:600}.diff-table .same{color:var(--text-muted)}
+.next-section{text-align:center;padding:40px 0 16px;margin-top:44px;border-top:2px dashed var(--teal-light)}
+.next-arrow{display:inline-block;background:var(--gold);color:var(--teal-dark);font-weight:800;padding:11px 28px;border-radius:var(--radius-round);font-size:14px;box-shadow:var(--shadow-gold);text-decoration:none;transition:transform 0.2s ease;letter-spacing:1px}.next-arrow:hover{transform:scale(1.05)}
+.mobile-nav-toggle{display:none;position:fixed;top:12px;left:12px;z-index:200;width:40px;height:40px;border-radius:50%;background:var(--teal);color:white;border:none;font-size:18px;cursor:pointer;box-shadow:var(--shadow-teal)}
+@media(max-width:768px){.sidebar{transform:translateX(-100%);transition:transform 0.3s ease;width:240px}.sidebar.open{transform:translateX(0)}.main{margin-left:0;padding:56px 18px 64px}.mobile-nav-toggle{display:flex;align-items:center;justify-content:center}.hero h1{font-size:34px}}
+</style>
+</head>
+<body>
+
+<button class="mobile-nav-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header"><div class="logo">⚡ Learn Claude Code</div><div class="badge">s11</div></div>
+  <a href="s10-team-protocols.html" class="sidebar-back">← s10: Team Protocols</a>
+  <ul class="sidebar-nav">
+    <li><a href="#s1"><span class="nav-num">1</span>s10 的局限</a></li>
+    <li><a href="#s2"><span class="nav-num">2</span>两阶段生命周期</a></li>
+    <li><a href="#s3"><span class="nav-num">3</span>案例：自动认领</a></li>
+    <li><a href="#s4"><span class="nav-num">4</span>任务扫描 & 认领</a></li>
+    <li><a href="#s5"><span class="nav-num">5</span>空闲轮询逻辑</a></li>
+    <li><a href="#s6"><span class="nav-num">6</span>身份重注入</a></li>
+    <li><a href="#s7"><span class="nav-num">7</span>代码拆解 & diff</a></li>
+    <li><a href="#s8"><span class="nav-num">8</span>核心认识</a></li>
+    <li><a href="#s9"><span class="nav-num">9</span>落地案例</a></li>
+  </ul>
+  <a href="index.html" class="sidebar-back sidebar-home-bottom"><span class="home-dot">🏠</span>课程首页</a>
+</aside>
+
+<div class="main"><div class="main-inner">
+
+<header class="hero">
+  <div class="hero-badge">HARNESS 111</div>
+  <h1>Autonomous <span class="accent">Agents</span></h1>
+  <div class="hero-motto">"队友自己看看板，有活就认领"</div>
+  <p class="hero-sub">s09-s10 的队友是"被动型员工"——等领导派活才动。<br>s11 的队友是"自驱型员工"——自己扫描任务看板，看到没人做的就认领，做完继续找下一个。</p>
+</header>
+
+<!-- ====== M1 ====== -->
+<section class="section" id="s1">
+  <div class="section-header"><div class="step-num c1">1</div><h2>s10 的队友有一个致命瓶颈——领导</h2></div>
+
+  <p style="color:var(--text-secondary); margin-bottom:16px;">
+    在 s09-s10 中，每个队友只在被 Lead 明确 spawn 并给了具体 prompt 后才工作。工作完成后进入 idle，然后<strong>什么也不做</strong>——等 Lead 再次 spawn。
+  </p>
+
+  <div class="card coral">
+    <h3>三个具体问题</h3>
+    <p><strong>① 领导是单点瓶颈</strong>：s07 的 .tasks/ 目录里有 20 个 unclaimed 任务，Alice 和 Bob 都在 idle 状态——但没人去做。为什么？因为<strong>没人告诉他们"去做"</strong>。Lead 必须手动检查每个任务、决定分配给谁、逐个 spawn。</p>
+    <p style="margin-top:8px;"><strong>② 无法扩展</strong>：3 个队友、10 个任务时 Lead 还能管理。30 个队友、100 个任务时 Lead 就是瓶颈了。系统的工作吞吐量被 Lead 的注意力上限限制。</p>
+    <p style="margin-top:8px;"><strong>③ 压缩后失去身份</strong>：s06 压缩后，Agent 的 messages 被替换为摘要。队友可能忘了"我是谁？我是什么角色？我擅长什么？" ——这些信息原本在 system prompt 和早期消息中，但压缩后可能丢失。</p>
+  </div>
+
+  <div class="callout" style="margin-top:14px;">
+    <strong>s11 要解决的问题</strong>：让队友在 idle 时<strong>自己找活干</strong>——扫描任务看板 → 找到没人做的 → 认领 → 开始工作 → 完成 → idle → 继续找。不需要 Lead 分配。<strong>领导从"工头"变成了"愿景制定者"。</strong>
+  </div>
+</section>
+
+<!-- ====== M2 ====== -->
+<section class="section" id="s2">
+  <div class="section-header"><div class="step-num c2">2</div><h2>两阶段生命周期：WORK ↔ IDLE</h2></div>
+
+  <p style="color:var(--text-secondary); margin-bottom:12px;">
+    s11 的队友不再是"一次性任务执行器"。它们有一个<strong>持续的生命周期</strong>，在两个阶段之间循环，直到超时或收到关停信号。
+  </p>
+
+  <div class="lifecycle">
+    <div class="lc-row"><div class="lc-node work">⚡ WORK 工作阶段</div></div>
+    <div class="lc-arrow">↓ LLM 停止调用工具 / 调了 idle 工具</div>
+    <div class="lc-row"><div class="lc-node idle">⏸️ IDLE 空闲阶段</div></div>
+    <div class="lc-label">每 5 秒检查一次：有收件箱消息？→ 重返 WORK</div>
+    <div class="lc-label">有未认领任务？→ 认领 → 重返 WORK</div>
+    <div class="lc-label">60 秒内什么都没有？→ SHUTDOWN</div>
+    <div class="lc-arrow" style="margin-top:6px;">↑ 有新的工作 → 重返 WORK</div>
+  </div>
+
+  <div class="card" style="margin-top:16px;">
+    <h3>WORK 阶段：和 s01 一样的 agent loop</h3>
+    <p>WORK 阶段就是标准的 agent loop——读收件箱、调 LLM、执行工具、循环。唯一的区别是 LLM 现在有一个新的工具 <code>idle</code>——当 LLM 觉得"我没活干了"，它可以主动调 idle 进入空闲阶段。</p>
+  </div>
+
+  <div class="card gold" style="margin-top:14px;">
+    <h3>IDLE 阶段：s11 的全新发明</h3>
+    <p>IDLE 阶段不在调用 LLM——它只是一个<strong>轮询循环</strong>。每 5 秒做两件事：① 检查收件箱有没有新消息（有人找我？）；② 扫描 .tasks/ 目录有没有未认领的可执行任务（有活能干？）。</p>
+    <p style="margin-top:6px;">找到任何一个 → 立刻退出 IDLE，进入 WORK 阶段（带着新消息或新任务）。60 秒内什么都没找到 → 这个队友自动关机（shutdown）。</p>
+    <p style="margin-top:6px;"><strong>不调用 LLM 来轮询</strong>——这是一个关键设计选择。轮询是纯 Python 文件扫描，不消耗 LLM 推理。这保证了 idle Agent 的成本几乎为零。</p>
+  </div>
+</section>
+
+<!-- ====== M3 ====== -->
+<section class="section" id="s3">
+  <div class="section-header"><div class="step-num c3">3</div><h2>案例：两个自主 Agent 抢任务</h2></div>
+
+  <p style="color:var(--text-secondary); margin-bottom:12px;">Lead 在 s07 的 .tasks/ 里创建了 5 个任务（搭建→前端→后端→测试→部署，有依赖关系），然后 spawn 了 Alice（前端）和 Bob（后端）。</p>
+
+  <div class="card">
+    <h3>自主协作过程</h3>
+    <p><strong>t=0s</strong>：Alice 和 Bob 同时从 spawn 进入 WORK 阶段。各自执行 Lead 给的 prompt。</p>
+    <p><strong>t=30s</strong>：Alice 完成初始任务，调 idle 工具 → 进入 IDLE。每 5 秒扫描 .tasks/。</p>
+    <p><strong>t=45s</strong>：Bob 也完成了，调 idle → 进入 IDLE。</p>
+    <p><strong>t=50s</strong>：有人（可能是 Lead）把任务 #1 标为 completed → #2（前端）和 #3（后端）的 blockedBy 被清空。</p>
+    <p><strong>t=55s</strong>：Alice 的 IDLE 轮询扫描到 #2（前端，unclaimed，unblocked）。调 <code>claim_task(2, "alice")</code> → 认领成功 → 进入 WORK，开始做前端。</p>
+    <p><strong>t=55s</strong>：Bob 的 IDLE 轮询扫描到 #3（后端，unclaimed，unblocked）。调 <code>claim_task(3, "bob")</code> → 认领成功 → 进入 WORK，开始做后端。</p>
+    <p><strong>t=120s</strong>：两个都完成了各自的任务 → idle → 继续扫描。</p>
+    <p style="margin-top:8px;"><strong>整个过程 Lead 没有介入</strong>——没有说"Alice 你做 #2，Bob 你做 #3"。Agent 自己看了看板，自己决定谁做什么。s07 的任务图提供了"什么可以做"的信息，s11 的自主循环让 Agent 自己行动。</p>
+  </div>
+
+  <div class="callout" style="margin-top:14px;">
+    <strong>如果两个 Agent 同时认领同一个任务怎么办？</strong>_claim_lock（线程锁）保证了原子性——只有一个 Agent 能成功认领。另一个会收到 "已被 xx 认领" 的错误，然后继续扫描下一个任务。和 s08 的 _lock 一样的模式。
+  </div>
+</section>
+
+<!-- ====== M4 ====== -->
+<section class="section" id="s4">
+  <div class="section-header"><div class="step-num c4">4</div><h2>任务扫描 & 原子认领</h2></div>
+
+  <div class="card">
+    <h3>scan_unclaimed_tasks()：找到"在等主人"的任务</h3>
+    <div class="code-dual">
+      <div class="cn"><div class="col-label">📝 中文注释版</div><div class="code-block">
+<span class="kw">def</span> <span class="fn">scan_unclaimed_tasks</span>():
+    TASKS_DIR.<span class="fn">mkdir</span>(exist_ok=<span class="kw">True</span>)
+    unclaimed = []
+    <span class="kw">for</span> f <span class="kw">in</span> <span class="kw">sorted</span>(TASKS_DIR.<span class="fn">glob</span>(<span class="str">"task_*.json"</span>)):
+        task = json.<span class="fn">loads</span>(f.<span class="fn">read_text</span>())
+        <span class="kw">if</span> (task[<span class="str">"status"</span>] == <span class="str">"pending"</span>       <span class="cm"># 还没开始</span>
+            <span class="kw">and</span> <span class="kw">not</span> task.<span class="fn">get</span>(<span class="str">"owner"</span>)         <span class="cm"># 没人认领</span>
+            <span class="kw">and</span> <span class="kw">not</span> task.<span class="fn">get</span>(<span class="str">"blockedBy"</span>)):   <span class="cm"># 没有被阻塞</span>
+            unclaimed.<span class="fn">append</span>(task)
+    <span class="kw">return</span> unclaimed
+      </div></div>
+      <div class="en"><div class="col-label">💻 英文代码原版</div><div class="code-block">
+<span class="kw">def</span> <span class="fn">scan_unclaimed_tasks</span>():
+    TASKS_DIR.<span class="fn">mkdir</span>(exist_ok=<span class="kw">True</span>)
+    unclaimed = []
+    <span class="kw">for</span> f <span class="kw">in</span> <span class="kw">sorted</span>(TASKS_DIR.<span class="fn">glob</span>(<span class="str">"task_*.json"</span>)):
+        task = json.<span class="fn">loads</span>(f.<span class="fn">read_text</span>())
+        <span class="kw">if</span> (task.<span class="fn">get</span>(<span class="str">"status"</span>) == <span class="str">"pending"</span>
+            <span class="kw">and</span> <span class="kw">not</span> task.<span class="fn">get</span>(<span class="str">"owner"</span>)
+            <span class="kw">and</span> <span class="kw">not</span> task.<span class="fn">get</span>(<span class="str">"blockedBy"</span>)):
+            unclaimed.<span class="fn">append</span>(task)
+    <span class="kw">return</span> unclaimed
+      </div></div>
+    </div>
+    <p style="margin-top:6px;">三个条件：<strong>pending</strong>（没开始）+ <strong>无 owner</strong>（没人认领）+ <strong>无 blockedBy</strong>（没有被阻塞）。三者缺一不可。这个简单的筛选表达了"这个任务现在就可以开始做"。</p>
+  </div>
+
+  <div class="card gold" style="margin-top:14px;">
+    <h3>claim_task()：原子认领，防止抢同一个</h3>
+    <div class="code-dual">
+      <div class="cn"><div class="col-label">📝 中文注释版</div><div class="code-block">
+<span class="kw">def</span> <span class="fn">claim_task</span>(task_id, owner):
+    <span class="kw">with</span> _claim_lock:                         <span class="cm"># 🔒 原子操作：同一时间只能一个人认领</span>
+        task = json.<span class="fn">loads</span>(读文件)
+        <span class="kw">if</span> task.<span class="fn">get</span>(<span class="str">"owner"</span>):                  <span class="cm"># ⭐ 已经被别人抢了！</span>
+            <span class="kw">return</span> <span class="kw">f</span><span class="str">"错误：已被 {task['owner']} 认领"</span>
+        <span class="kw">if</span> task[<span class="str">"status"</span>] != <span class="str">"pending"</span>:        <span class="cm"># 状态不对</span>
+            <span class="kw">return</span> <span class="str">"错误：状态不是 pending"</span>
+        <span class="kw">if</span> task.<span class="fn">get</span>(<span class="str">"blockedBy"</span>):             <span class="cm"># 还被阻塞</span>
+            <span class="kw">return</span> <span class="str">"错误：仍被阻塞"</span>
+        task[<span class="str">"owner"</span>] = owner                  <span class="cm"># 盖上我的名字</span>
+        task[<span class="str">"status"</span>] = <span class="str">"in_progress"</span>         <span class="cm"># 标记为进行中</span>
+        写回文件(task)                         <span class="cm"># 持久化</span>
+    <span class="kw">return</span> <span class="kw">f</span><span class="str">"已认领任务 #{task_id}"</span>
+      </div></div>
+      <div class="en"><div class="col-label">💻 英文代码原版</div><div class="code-block">
+<span class="kw">def</span> <span class="fn">claim_task</span>(task_id, owner):
+    <span class="kw">with</span> _claim_lock:
+        task = json.<span class="fn">loads</span>(path.<span class="fn">read_text</span>())
+        <span class="kw">if</span> task.<span class="fn">get</span>(<span class="str">"owner"</span>):
+            <span class="kw">return</span> <span class="kw">f</span><span class="str">"Error: claimed by {task['owner']}"</span>
+        <span class="kw">if</span> task.<span class="fn">get</span>(<span class="str">"status"</span>) != <span class="str">"pending"</span>:
+            <span class="kw">return</span> <span class="str">"Error: not pending"</span>
+        <span class="kw">if</span> task.<span class="fn">get</span>(<span class="str">"blockedBy"</span>):
+            <span class="kw">return</span> <span class="str">"Error: still blocked"</span>
+        task[<span class="str">"owner"</span>] = owner
+        task[<span class="str">"status"</span>] = <span class="str">"in_progress"</span>
+        path.<span class="fn">write_text</span>(json.<span class="fn">dumps</span>(task, indent=<span class="num">2</span>))
+    <span class="kw">return</span> <span class="kw">f</span><span class="str">"Claimed task #{task_id}"</span>
+      </div></div>
+    </div>
+    <p style="margin-top:6px;"><strong>_claim_lock 的精妙之处</strong>：它保护的不仅是"写文件"，而是整个"读→检查→写"的原子操作。如果只锁写操作，Alice 和 Bob 可能同时读到 owner 为空 → 同时认为自己认领成功 → 最后写入的那个覆盖了前一个。锁包围整个 check-and-write 流程，保证了认领的正确性。</p>
+  </div>
+</section>
+
+<!-- ====== M5 ====== -->
+<section class="section" id="s5">
+  <div class="section-header"><div class="step-num c1">5</div><h2>空闲轮询逻辑：不花钱的等待</h2></div>
+
+  <div class="card">
+    <h3>IDLE 阶段的轮询循环</h3>
+    <div class="code-dual">
+      <div class="cn"><div class="col-label">📝 中文注释版</div><div class="code-block">
+<span class="cm"># IDLE 阶段：每5秒检查，最多60秒</span>
+polls = IDLE_TIMEOUT // POLL_INTERVAL     <span class="cm"># 60 / 5 = 12 次</span>
+<span class="kw">for</span> _ <span class="kw">in</span> <span class="fn">range</span>(polls):
+    time.<span class="fn">sleep</span>(POLL_INTERVAL)              <span class="cm"># 睡 5 秒</span>
+
+    <span class="cm"># ① 检查收件箱：有人找我吗？</span>
+    inbox = BUS.<span class="fn">read_inbox</span>(name)
+    <span class="kw">if</span> inbox:
+        <span class="cm"># 有人发消息（或是 shutdown_request）→ 注入到 messages，重返 WORK</span>
+        messages.<span class="fn">append</span>(inbox)
+        resume = <span class="kw">True</span>
+        <span class="kw">break</span>
+
+    <span class="cm"># ② 检查任务看板：有活吗？</span>
+    unclaimed = <span class="fn">scan_unclaimed_tasks</span>()
+    <span class="kw">if</span> unclaimed:
+        <span class="cm"># 有！认领它 → 把任务内容注入 messages → 重返 WORK</span>
+        task = unclaimed[<span class="num">0</span>]
+        <span class="fn">claim_task</span>(task[<span class="str">"id"</span>], name)
+        messages.<span class="fn">append</span>(任务内容)
+        resume = <span class="kw">True</span>
+        <span class="kw">break</span>
+
+<span class="cm"># 12 次都没找到 → 超时，shutdown</span>
+<span class="kw">if</span> <span class="kw">not</span> resume:
+    self.<span class="fn">_set_status</span>(name, <span class="str">"shutdown"</span>)
+      </div></div>
+      <div class="en"><div class="col-label">💻 英文代码原版</div><div class="code-block">
+polls = IDLE_TIMEOUT // <span class="fn">max</span>(POLL_INTERVAL, <span class="num">1</span>)
+<span class="kw">for</span> _ <span class="kw">in</span> <span class="fn">range</span>(polls):
+    time.<span class="fn">sleep</span>(POLL_INTERVAL)
+    inbox = BUS.<span class="fn">read_inbox</span>(name)
+    <span class="kw">if</span> inbox:
+        messages.<span class="fn">append</span>(json_msg)
+        resume = <span class="kw">True</span>
+        <span class="kw">break</span>
+    unclaimed = <span class="fn">scan_unclaimed_tasks</span>()
+    <span class="kw">if</span> unclaimed:
+        task = unclaimed[<span class="num">0</span>]
+        <span class="fn">claim_task</span>(task[<span class="str">"id"</span>], name)
+        messages.<span class="fn">append</span>(task_prompt)
+        resume = <span class="kw">True</span>
+        <span class="kw">break</span>
+<span class="kw">if</span> <span class="kw">not</span> resume:
+    self.<span class="fn">_set_status</span>(name, <span class="str">"shutdown"</span>)
+    <span class="kw">return</span>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="card gold" style="margin-top:14px;">
+    <h3>POLL_INTERVAL=5, IDLE_TIMEOUT=60：这两个数字怎么选？</h3>
+    <p><strong>5 秒</strong>：太短浪费 CPU（每秒扫描 20 次文件系统），太长 Agent 反应迟钝（新任务等了 30 秒还没人认领）。5 秒是平衡点——对于代码 Agent 的工作节奏（完成任务通常需要几十秒到几分钟），5 秒的响应延迟几乎感觉不到。</p>
+    <p><strong>60 秒</strong>：如果 60 秒内既没有新消息也没有新任务，说明"没活干了"。Agent 自动关机，释放线程资源。如果你的 Agent 团队需要 24/7 待命，可以把 IDLE_TIMEOUT 设为很大的值或无穷大。</p>
+  </div>
+</section>
+
+<!-- ====== M6 ====== -->
+<section class="section" id="s6">
+  <div class="section-header"><div class="step-num c2">6</div><h2>身份重注入：压缩后还记得自己是谁</h2></div>
+
+  <p style="color:var(--text-secondary); margin-bottom:12px;">
+    s06 的 auto_compact 可能把 messages 压缩到只剩一条摘要。如果 teammates 的 messages 被压缩，它可能失去关于"我是谁"的上下文。身份重注入解决了这个问题。
+  </p>
+
+  <div class="card">
+    <h3>检测压缩 + 重新注入身份</h3>
+    <div class="code-block">
+<span class="cm"># 在 teammates 认领新任务时，检查是否是压缩后的"失忆"状态</span>
+<span class="kw">if</span> <span class="fn">len</span>(messages) <= <span class="num">3</span>:                         <span class="cm"># messages 很短 → 说明被压缩了</span>
+    messages.<span class="fn">insert</span>(<span class="num">0</span>, {                          <span class="cm"># 在最前面插入身份信息</span>
+        <span class="str">"role"</span>: <span class="str">"user"</span>,
+        <span class="str">"content"</span>: <span class="kw">f</span><span class="str">"&lt;identity&gt;你是 '{name}'，角色：{role}，团队：{team}。继续你的工作。&lt;/identity&gt;"</span>
+    })
+    messages.<span class="fn">insert</span>(<span class="num">1</span>, {                          <span class="cm"># 接着插入一个确认</span>
+        <span class="str">"role"</span>: <span class="str">"assistant"</span>,
+        <span class="str">"content"</span>: <span class="kw">f</span><span class="str">"我是 {name}，继续工作。"</span>
+    })
+    </div>
+    <p style="margin-top:6px;"><strong>为什么是 messages <= 3？</strong> 正常的 messages 至少有几条到几十条。如果只剩 1-3 条，说明被 auto_compact 压缩了（压缩后 messages 被替换为一条摘要 + 可能的系统消息）。这个简单的长度检查是判断"失忆"的启发式方法。</p>
+    <p style="margin-top:6px;"><strong>这个模式的价值</strong>：在长生命周期的 Agent 中，<strong>身份信息不应该只依赖 system prompt</strong>。system prompt 在压缩时可能被视为"已理解的信息"而被摘要模糊化。把身份信息显式地作为一条 user 消息插入，确保它始终在 messages 中可见。</p>
+  </div>
+</section>
+
+<!-- ====== M7 ====== -->
+<section class="section" id="s7">
+  <div class="section-header"><div class="step-num c3">7</div><h2>代码拆解 & s10 vs s11</h2></div>
+
+  <div class="layers" style="position:relative;margin-bottom:20px;">
+    <div style="position:relative;padding-left:44px;margin-bottom:20px;"><div style="position:absolute;left:0;top:2px;width:28px;height:28px;border-radius:50%;background:var(--teal);color:white;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-teal);z-index:1;">A</div><div class="card"><h3>两阶段循环（~30 行）</h3><p>WORK 阶段（标准 agent loop + idle 工具检测）+ IDLE 阶段（轮询循环）。最大的结构改变——while True 内嵌了 for 循环和 for 循环，而不是单一 agent loop。</p></div></div>
+    <div style="position:relative;padding-left:44px;margin-bottom:20px;"><div style="position:absolute;left:0;top:2px;width:28px;height:28px;border-radius:50%;background:var(--gold-dark);color:white;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-teal);z-index:1;">B</div><div class="card gold"><h3>任务扫描 + 原子认领（~30 行）</h3><p>scan_unclaimed_tasks() 三个条件筛选 + claim_task() 的 check-and-write 原子操作。_claim_lock 是新增的锁，和 _tracker_lock 共享同一个保护模式。</p></div></div>
+    <div style="position:relative;padding-left:44px;margin-bottom:20px;"><div style="position:absolute;left:0;top:2px;width:28px;height:28px;border-radius:50%;background:var(--coral);color:white;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-teal);z-index:1;">C</div><div class="card coral"><h3>身份重注入（~6 行）</h3><p>长度检查 → 插入身份块。解决 s06 压缩后的"失忆"问题。</p></div></div>
+  </div>
+
+  <table class="diff-table" style="margin-top:10px;">
+    <tr><th>组件</th><th>s10</th><th>s11</th></tr>
+    <tr><td style="font-weight:800;">生命周期</td><td class="old">一次性：spawn→work→idle</td><td class="new">循环：WORK ↔ IDLE</td></tr>
+    <tr><td style="font-weight:800;">任务认领</td><td class="old">仅 Lead 手动分配</td><td class="new">Teammate 自动扫描+认领</td></tr>
+    <tr><td style="font-weight:800;">空闲行为</td><td class="old">无</td><td class="new">每 5s 轮询，60s 超时关机</td></tr>
+    <tr><td style="font-weight:800;">身份持久</td><td class="old">仅 system prompt</td><td class="new">压缩后重注入身份块</td></tr>
+    <tr><td style="font-weight:800;">新工具</td><td class="old">12</td><td class="new">14 (+idle, +claim_task)</td></tr>
+    <tr><td style="font-weight:800;">新锁</td><td class="old">_tracker_lock</td><td class="new">+ _claim_lock</td></tr>
+  </table>
+</section>
+
+<!-- ====== M8 ====== -->
+<section class="section" id="s8">
+  <div class="section-header"><div class="step-num c4">8</div><h2>从 s11 带走的四个核心认识</h2></div>
+
+  <div class="principle-grid" style="grid-template-columns:repeat(4,1fr);">
+    <div class="principle-card"><div class="principle-num">01</div><h4>自治 = 自己找活</h4><p>Agent 不需要等分配。扫描任务池 + 认领 + 执行。从"被动工具"变成"自主工作者"。</p></div>
+    <div class="principle-card"><div class="principle-num">02</div><h4>空闲轮询不烧钱</h4><p>IDLE 阶段不调 LLM，纯文件扫描。5 秒一次，CPU 开销几乎为零。在等待和工作之间找到了经济平衡。</p></div>
+    <div class="principle-card"><div class="principle-num">03</div><h4>原子认领防冲突</h4><p>_claim_lock 包围整个"读→检查→写"流程。多 Agent 抢同一个任务时，只有一个能成功。</p></div>
+    <div class="principle-card"><div class="principle-num">04</div><h4>身份需要显式保护</h4><p>不依赖 system prompt 记住身份。压缩后主动重注入。长生命周期 Agent 需要"抗遗忘"机制。</p></div>
+  </div>
+</section>
+
+<!-- ====== M9 ====== -->
+<section class="section" id="s9">
+  <div class="section-header"><div class="step-num c1">9</div><h2>落地案例：自主 Agent 在真实系统中的应用</h2></div>
+
+  <div class="card">
+    <h3>🤖 AutoGPT / BabyAGI：自主 Agent 的先锋</h3>
+    <p>2023 年引爆 AI Agent 热潮的 AutoGPT 和 BabyAGI，核心就是 s11 的"自主认领"模式——Agent 看到大目标 → 自动拆成子任务 → 逐个认领执行 → 根据结果决定下一步。</p>
+    <p style="margin-top:6px;">它们的弱点（无限循环、上下文爆炸、任务漂移）正是 s01-s12 逐步解决的问题——s06 压缩、s07 任务图、s10 协议、s11 超时关机。学完整个课程，你就理解了为什么那些早期自主 Agent"看起来很酷但用不起来"——它们缺少 harness 层的治理。</p>
+  </div>
+
+  <div class="card gold" style="margin-top:14px;">
+    <h3>🔄 Kubernetes 的 Controller 模式</h3>
+    <p>Kubernetes 的 Controller 就是一个自主 Agent——它不断轮询集群状态（= IDLE 阶段扫描），发现"期望状态"和"实际状态"不一致（= 发现了 unclaimed 任务），调谐到期望状态（= 认领并执行）。reconcile loop 就是 s11 的 WORK ↔ IDLE 循环。</p>
+  </div>
+
+  <div class="card sky" style="margin-top:14px;">
+    <h3>📊 监控告警的 Auto-Remediation</h3>
+    <p>一个自主 Agent 监控服务器状态——CPU 高了？自动认领"扩容"任务。磁盘满了？自动认领"清理日志"任务。证书快过期了？自动认领"续期"任务。这些任务来自 s07 的任务图，Agent 通过 s11 的自主循环发现并执行。</p>
+  </div>
+
+  <div class="callout big" style="margin-top:20px;">
+    <strong>s12 是课程的最后一站：Worktree 隔离。</strong><br>
+    多个自主 Agent 同时修改代码时，怎么防止文件冲突？<br>
+    答案：每个 Agent 在自己的 git worktree 里工作——隔离的文件系统，互不干扰。
+  </div>
+</section>
+
+<section class="next-section">
+  <p style="color:var(--text-muted);margin-bottom:14px;font-size:14px;">
+    s11 的自主 Agent 同时改代码会文件冲突。<br>
+    <strong>s12：怎么用 Git Worktree 让每个 Agent 在独立环境里工作？</strong>
+  </p>
+  <a href="s12-worktree-task-isolation.html" class="next-arrow">s12: Worktree Task Isolation →</a>
+</section>
+
+</div></div>
+
+<script>
+(function(){const L=document.querySelectorAll('.sidebar-nav a[href^="#"]');const S=[];L.forEach(a=>{const el=document.getElementById(a.getAttribute('href').substring(1));if(el)S.push({el,a})});function U(){let c=S[0];for(const s of S){if(s.el.getBoundingClientRect().top<=120)c=s}L.forEach(a=>a.classList.remove('active'));if(c){c.a.classList.add('active');c.a.scrollIntoView({block:"nearest",behavior:"smooth"})}}window.addEventListener('scroll',U,{passive:true});U();document.querySelectorAll('.sidebar a').forEach(a=>a.addEventListener('click',()=>document.getElementById('sidebar').classList.remove('open')));})();
+</script>
+</body>
+</html>

@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>s03: TodoWrite — Learn Claude Code</title>
+<style>
+:root {
+  --teal: #2BA8A2; --teal-light: #3CC4BD; --teal-dark: #1E8C86; --teal-bg: #E8F6F5;
+  --gold: #FFD23F; --gold-light: #FFE47A; --gold-dark: #E6B800;
+  --coral: #EF6C4A; --coral-dark: #D45233;
+  --cream: #FFF8E7; --sky: #5DADE2; --surface: #EFF8F7; --white: #FFFFFF;
+  --success: #27AE60; --error: #E74C3C; --warning: #F39C12;
+  --text: #1a1a2e; --text-secondary: #555; --text-muted: #888;
+  --shadow-teal: 0 4px 20px rgba(43,168,162,0.30);
+  --shadow-gold: 0 4px 20px rgba(255,210,63,0.40);
+  --shadow-coral: 0 4px 20px rgba(239,108,74,0.35);
+  --shadow-card: 0 4px 20px rgba(43,168,162,0.10);
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.08);
+  --radius-sm: 8px; --radius-md: 16px; --radius-lg: 24px; --radius-xl: 32px; --radius-round: 999px;
+  --nav-width: 210px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  background: var(--surface); color: var(--text); line-height: 1.8; -webkit-font-smoothing: antialiased;
+}
+
+/* Sidebar */
+.sidebar {
+  position: fixed; top: 0; left: 0; bottom: 0; width: var(--nav-width);
+  background: var(--white); border-right: 2px dashed var(--teal-light);
+  padding: 20px 0; z-index: 100; overflow-y: auto;
+  box-shadow: 2px 0 20px rgba(0,0,0,0.04);
+}
+.sidebar-header { padding: 0 18px 14px; border-bottom: 2px dashed var(--teal-light); margin-bottom: 12px; }
+.sidebar-header .logo { font-weight: 800; font-size: 14px; color: var(--teal-dark); letter-spacing: 1px; display: flex; align-items: center; gap: 6px; }
+.sidebar-header .badge { display: inline-block; margin-top: 6px; background: var(--gold); color: var(--teal-dark); font-weight: 800; font-size: 10px; padding: 2px 10px; border-radius: var(--radius-round); letter-spacing: 2px; }
+.sidebar-nav { list-style: none; padding: 0 10px; }
+.sidebar-nav li { margin-bottom: 2px; }
+.sidebar-nav a {
+  display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: var(--radius-sm);
+  font-size: 12px; font-weight: 600; color: var(--text-secondary); text-decoration: none; transition: all 0.2s ease;
+}
+.sidebar-nav a:hover { background: var(--teal-bg); color: var(--teal-dark); }
+.sidebar-nav a.active { background: var(--teal); color: white; box-shadow: var(--shadow-teal); }
+.sidebar-nav .nav-num {
+  width: 22px; height: 22px; border-radius: 50%; background: var(--teal-bg); color: var(--teal-dark);
+  font-size: 10px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.sidebar-nav a.active .nav-num { background: rgba(255,255,255,0.25); color: white; }
+.sidebar-back { display: flex; align-items: center; gap: 6px; padding: 8px 14px; margin: 0 12px 12px; font-size: 12px; font-weight: 600; color: var(--text-muted); text-decoration: none; border-radius: var(--radius-md); transition: all 0.2s ease; }
+.sidebar-back:hover { background: var(--teal-bg); color: var(--teal-dark); }
+.sidebar-back .home-dot { width: 22px; height: 22px; border-radius: var(--radius-sm); background: var(--teal-bg); display: flex; align-items: center; justify-content: center; font-size: 12px; transition: all 0.25s ease; }
+.sidebar-back:hover .home-dot { background: var(--teal); transform: scale(1.1); }
+.sidebar-back + .sidebar-back { margin-top: -8px; padding-top: 2px; }
+.sidebar-home-bottom { margin-top: 8px !important; padding-top: 10px !important; border-top: 2px dashed var(--teal-light); }
+
+/* Main */
+.main { margin-left: var(--nav-width); padding: 48px 40px 80px; display: flex; justify-content: center; }
+.main-inner { max-width: 780px; width: 100%; }
+
+/* Hero */
+.hero { text-align: center; padding: 32px 0 44px; }
+.hero-badge { display: inline-block; background: var(--teal-bg); color: var(--teal-dark); font-weight: 800; font-size: 13px; padding: 5px 18px; border-radius: var(--radius-round); letter-spacing: 3px; margin-bottom: 20px; border: 2px dashed var(--teal); }
+.hero h1 { font-size: 48px; font-weight: 800; color: var(--teal-dark); margin-bottom: 12px; }
+.hero h1 .accent { color: var(--coral); }
+.hero-motto { font-size: 16px; color: var(--teal); font-weight: 700; margin-bottom: 8px; }
+.hero-sub { font-size: 15px; color: var(--text-secondary); max-width: 520px; margin: 0 auto; }
+
+/* Section */
+.section { margin-top: 52px; scroll-margin-top: 24px; }
+.section-header { display: flex; align-items: center; gap: 10px; margin-bottom: 24px; padding-bottom: 14px; border-bottom: 3px dashed var(--teal-light); }
+.section-header .step-num { width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; color: white; box-shadow: var(--shadow-teal); flex-shrink: 0; }
+.section-header .step-num.c1 { background: var(--teal); }
+.section-header .step-num.c2 { background: var(--gold-dark); }
+.section-header .step-num.c3 { background: var(--coral); }
+.section-header .step-num.c4 { background: var(--sky); }
+.section-header h2 { font-size: 22px; font-weight: 800; color: var(--teal-dark); }
+
+/* Cards */
+.card { background: var(--white); border-radius: var(--radius-lg); padding: 22px 26px; margin-bottom: 12px; box-shadow: var(--shadow-card); border-left: 5px solid var(--teal); }
+.card.gold  { border-left-color: var(--gold); }
+.card.coral { border-left-color: var(--coral); }
+.card.sky   { border-left-color: var(--sky); }
+.card h3 { font-size: 17px; font-weight: 800; color: var(--teal-dark); margin-bottom: 6px; }
+.card p  { font-size: 14px; color: var(--text-secondary); margin-bottom: 6px; }
+.card p:last-child { margin-bottom: 0; }
+.card code { background: var(--teal-bg); color: var(--teal-dark); padding: 1px 6px; border-radius: 3px; font-size: 12px; font-weight: 600; font-family: "SF Mono", "Fira Code", monospace; }
+
+/* Callout */
+.callout { background: var(--cream); border: 2px dashed var(--gold); border-radius: var(--radius-md); padding: 14px 18px; margin: 14px 0; font-size: 14px; }
+.callout strong { color: var(--coral); }
+
+/* Code */
+.code-block { background: #1a1a2e; color: #d4d4d4; border-radius: var(--radius-md); padding: 16px 20px; margin-top: 10px; overflow-x: auto; font-family: "SF Mono", "Fira Code", "Cascadia Code", monospace; font-size: 12.5px; line-height: 1.85; }
+.code-block .kw  { color: #c792ea; }
+.code-block .fn  { color: #82aaff; }
+.code-block .str { color: #c3e88d; }
+.code-block .cm  { color: #546e7a; font-style: italic; }
+.code-block .hl  { color: #ffd23f; }
+.code-block .num { color: #f78c6c; }
+
+/* Diff Table */
+.diff-table { width: 100%; border-collapse: separate; border-spacing: 0; border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-card); margin: 16px 0; }
+.diff-table th { background: var(--teal-dark); color: white; padding: 12px 16px; font-size: 13px; font-weight: 800; text-align: left; }
+.diff-table td { padding: 12px 16px; font-size: 14px; border-bottom: 1px solid #eee; background: var(--white); }
+.diff-table tr:last-child td { border-bottom: none; }
+.diff-table .old { color: var(--coral); font-weight: 600; }
+.diff-table .new { color: var(--teal); font-weight: 600; }
+.diff-table .same { color: var(--text-muted); }
+
+/* Why Box */
+.why-box { background: var(--teal-bg); border-radius: var(--radius-md); padding: 12px 16px; margin-top: 8px; }
+.why-box .q { font-weight: 800; font-size: 13px; color: var(--teal-dark); margin-bottom: 2px; }
+.why-box .a { font-size: 13px; color: var(--text-secondary); }
+
+/* Layers */
+.layers { position: relative; }
+.layers::before { content: ''; position: absolute; left: 19px; top: 0; bottom: 0; width: 2px; background: var(--teal-light); border-radius: 1px; }
+.layer { position: relative; padding-left: 44px; margin-bottom: 20px; }
+.layer-num { position: absolute; left: 0; top: 2px; width: 28px; height: 28px; border-radius: 50%; background: var(--teal); color: white; font-weight: 800; font-size: 12px; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-teal); z-index: 1; }
+
+/* Principle Grid */
+.principle-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 20px; }
+@media (max-width: 640px) { .principle-grid { grid-template-columns: 1fr; } }
+.principle-card { background: var(--white); border-radius: var(--radius-lg); padding: 22px 18px; text-align: center; box-shadow: var(--shadow-card); transition: transform 0.25s ease, box-shadow 0.25s ease; }
+.principle-card:hover { transform: translateY(-3px); }
+.principle-card:nth-child(1):hover { box-shadow: var(--shadow-teal); }
+.principle-card:nth-child(2):hover { box-shadow: var(--shadow-gold); }
+.principle-card:nth-child(3):hover { box-shadow: var(--shadow-coral); }
+.principle-num { font-size: 34px; font-weight: 800; margin-bottom: 6px; }
+.principle-card:nth-child(1) .principle-num { color: var(--teal); }
+.principle-card:nth-child(2) .principle-num { color: var(--gold-dark); }
+.principle-card:nth-child(3) .principle-num { color: var(--coral); }
+.principle-card h4 { font-size: 14px; font-weight: 800; margin-bottom: 4px; }
+.principle-card p { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+
+/* Todo Demo */
+.todo-demo {
+  background: var(--white); border-radius: var(--radius-lg); padding: 24px 28px;
+  box-shadow: var(--shadow-teal); font-family: "SF Mono", "Fira Code", monospace;
+  font-size: 13px; line-height: 2; margin: 14px 0;
+}
+.todo-demo .pending { color: var(--text-muted); }
+.todo-demo .in-progress { color: var(--teal); font-weight: 700; }
+.todo-demo .done { color: var(--success); text-decoration: line-through; }
+
+/* Scenario */
+.scenario { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 16px 0; }
+@media (max-width: 640px) { .scenario { grid-template-columns: 1fr; } }
+.scenario-box { background: var(--white); border-radius: var(--radius-lg); padding: 22px; box-shadow: var(--shadow-card); }
+.scenario-box.bad { border-top: 4px solid var(--coral); }
+.scenario-box.good { border-top: 4px solid var(--success); }
+.scenario-box h4 { font-size: 14px; font-weight: 800; margin-bottom: 10px; }
+.scenario-box .step { padding: 8px 0; font-size: 13px; border-bottom: 1px solid #f0f0f0; }
+.scenario-box .step:last-child { border-bottom: none; }
+.scenario-box .step .icon { margin-right: 6px; }
+
+/* Timeline */
+.timeline { position: relative; padding-left: 24px; margin: 16px 0; }
+.timeline::before { content: ''; position: absolute; left: 6px; top: 0; bottom: 0; width: 2px; background: var(--teal-light); }
+.timeline-item { position: relative; padding: 6px 0 6px 20px; font-size: 14px; }
+.timeline-item::before { content: ''; position: absolute; left: -20px; top: 12px; width: 10px; height: 10px; border-radius: 50%; background: var(--teal); }
+.timeline-item.tag::before { background: var(--coral); }
+
+/* Nag pulse */
+@keyframes nagPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(239,108,74,0.4); }
+  50% { box-shadow: 0 0 0 8px rgba(239,108,74,0); }
+}
+.nag-badge {
+  display: inline-block; background: #fde8e4; color: var(--coral);
+  font-weight: 800; font-size: 12px; padding: 6px 16px; border-radius: var(--radius-round);
+  animation: nagPulse 2s infinite;
+}
+
+/* Next */
+.next-section { text-align: center; padding: 40px 0 16px; margin-top: 44px; border-top: 2px dashed var(--teal-light); }
+.next-arrow { display: inline-block; background: var(--gold); color: var(--teal-dark); font-weight: 800; padding: 11px 28px; border-radius: var(--radius-round); font-size: 14px; box-shadow: var(--shadow-gold); text-decoration: none; transition: transform 0.2s ease; letter-spacing: 1px; }
+.next-arrow:hover { transform: scale(1.05); }
+
+/* Mobile */
+.mobile-nav-toggle { display: none; position: fixed; top: 12px; left: 12px; z-index: 200; width: 40px; height: 40px; border-radius: 50%; background: var(--teal); color: white; border: none; font-size: 18px; cursor: pointer; box-shadow: var(--shadow-teal); }
+@media (max-width: 768px) {
+  .sidebar { transform: translateX(-100%); transition: transform 0.3s ease; width: 240px; }
+  .sidebar.open { transform: translateX(0); }
+  .main { margin-left: 0; padding: 56px 18px 64px; }
+  .mobile-nav-toggle { display: flex; align-items: center; justify-content: center; }
+  .hero h1 { font-size: 34px; }
+}
+</style>
+</head>
+<body>
+
+<button class="mobile-nav-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="logo">⚡ Learn Claude Code</div>
+    <div class="badge">s03</div>
+  </div>
+  <a href="s02-tool-use.html" class="sidebar-back">← s02: Tool Use</a>
+  <ul class="sidebar-nav">
+    <li><a href="#s1"><span class="nav-num">1</span>问题：Agent 跑偏</a></li>
+    <li><a href="#s2"><span class="nav-num">2</span>解决方案预览</a></li>
+    <li><a href="#s3"><span class="nav-num">3</span>案例：有无 Todo 对比</a></li>
+    <li><a href="#s4"><span class="nav-num">4</span>TodoManager 内部</a></li>
+    <li><a href="#s5"><span class="nav-num">5</span>Nag Reminder</a></li>
+    <li><a href="#s6"><span class="nav-num">6</span>代码拆解</a></li>
+    <li><a href="#s7"><span class="nav-num">7</span>s02 vs s03</a></li>
+    <li><a href="#s8"><span class="nav-num">8</span>核心认识</a></li>
+    <li><a href="#s9"><span class="nav-num">9</span>落地案例</a></li>
+  </ul>
+  <a href="index.html" class="sidebar-back sidebar-home-bottom"><span class="home-dot">🏠</span>课程首页</a>
+</aside>
+
+<div class="main">
+<div class="main-inner">
+
+<header class="hero">
+  <div class="hero-badge">HARNESS 103</div>
+  <h1>Todo<span class="accent">Write</span></h1>
+  <div class="hero-motto">"没有计划的 agent 走哪算哪"</div>
+  <p class="hero-sub">给 Agent 一个写计划、跟计划的能力。<br>不替它画航线，但给它一支笔和一张纸。</p>
+</header>
+
+<!-- ====== MODULE 1: 问题 ====== -->
+<section class="section" id="s1">
+  <div class="section-header">
+    <div class="step-num c1">1</div>
+    <h2>问题：多步任务中，Agent 会"迷路"</h2>
+  </div>
+
+  <p style="color:var(--text-secondary); margin-bottom:16px;">
+    想象你让 Agent 做一个 5 步任务（比如重构一个 Python 文件：加类型标注、加 docstring、加 main guard、跑测试、修复 lint）。在没有计划工具的情况下，典型的执行过程是这样的：
+  </p>
+
+  <div class="scenario">
+    <div class="scenario-box bad">
+      <h4>❌ 没有 Todo 时的执行轨迹</h4>
+      <div class="step"><span class="icon">1️⃣</span> 加类型标注 — <span style="color:var(--success);">✅ 完成</span></div>
+      <div class="step"><span class="icon">2️⃣</span> 加 docstring — <span style="color:var(--success);">✅ 完成</span></div>
+      <div class="step"><span class="icon">3️⃣</span> 中间又顺手改了另一个文件 — <span style="color:var(--warning);">⚠️ 跑题</span></div>
+      <div class="step"><span class="icon">4️⃣</span> 又回来加了部分 main guard — <span style="color:var(--warning);">⚠️ 遗漏</span></div>
+      <div class="step"><span class="icon">5️⃣</span> 忘了跑测试 — <span style="color:var(--error);">❌ 跳步</span></div>
+      <div class="step"><span class="icon">6️⃣</span> lint 也没修 — <span style="color:var(--error);">❌ 遗忘</span></div>
+    </div>
+    <div class="scenario-box good">
+      <h4>✅ 有 Todo 时的执行轨迹</h4>
+      <div class="step"><span class="icon">📋</span> 先列计划，5 个 todo 项</div>
+      <div class="step"><span class="icon">1️⃣</span> [>] 加类型标注 → [x] 完成</div>
+      <div class="step"><span class="icon">2️⃣</span> [>] 加 docstring → [x] 完成</div>
+      <div class="step"><span class="icon">3️⃣</span> [>] 加 main guard → [x] 完成</div>
+      <div class="step"><span class="icon">4️⃣</span> [>] 跑测试 → [x] 完成</div>
+      <div class="step"><span class="icon">5️⃣</span> [>] 修复 lint → [x] 全部完成 🎉</div>
+    </div>
+  </div>
+
+  <div class="callout">
+    <strong>为什么会这样？</strong>对话越长，工具结果不断填满上下文窗口，系统提示的影响力逐渐被稀释，早期步骤从模型的"注意力"中被挤出去。模型<strong>不是不努力，是记不住。</strong>Todo 列表就是它的外部记忆——一张始终在对话里可见的进度表。
+  </div>
+</section>
+
+<!-- ====== MODULE 2: 解决方案 ====== -->
+<section class="section" id="s2">
+  <div class="section-header">
+    <div class="step-num c2">2</div>
+    <h2>解决方案：TodoManager + Nag Reminder</h2>
+  </div>
+
+  <p style="color:var(--text-secondary); margin-bottom:16px;">
+    s03 加了两样东西，一个给模型用，一个管着模型：
+  </p>
+
+  <div class="card">
+    <h3>① TodoManager — 给模型一个写计划的地方</h3>
+    <p>就是一个 <code>todo</code> 工具。模型调用它，传入一个 todo 列表，每个 todo 有 <strong>id</strong>（编号）、<strong>text</strong>（描述）、<strong>status</strong>（状态：pending / in_progress / completed）。</p>
+    <p>TodoManager 负责验证（最多 20 项、状态只能是三种之一、同时只能有一个 in_progress）并渲染成可读格式。</p>
+  </div>
+
+  <div class="card gold">
+    <h3>② Nag Reminder — 模型忘更新时提醒它</h3>
+    <p>如果模型连续 <strong>3 轮</strong>（调用 LLM + 执行工具 = 1 轮）没有碰 todo 工具，harness 会自动在下一轮的工具结果里插入一条 <code>&lt;reminder&gt;Update your todos.&lt;/reminder&gt;</code>。</p>
+    <p>这不是"系统发出了警告"——它是悄悄地出现在 user 消息里的，<strong>模型会把它当成对话的一部分</strong>，自然地响应它。</p>
+  </div>
+
+  <div style="text-align:center; margin-top:16px;">
+    <p style="font-size:14px; color:var(--text-secondary);">
+      两个机制合在一起的效果：<strong>模型主动写计划 → 按计划执行 → 忘了就有人催。</strong>
+    </p>
+  </div>
+</section>
+
+<!-- ====== MODULE 3: 案例 ====== -->
+<section class="section" id="s3">
+  <div class="section-header">
+    <div class="step-num c3">3</div>
+    <h2>案例：用同一个任务对比"无 Todo"和"有 Todo"</h2>
+  </div>
+
+  <p style="color:var(--text-secondary); margin-bottom:16px;">
+    任务：<strong>"重构 hello.py：加类型标注、加 docstring、加 main guard"</strong>。我们跟踪 Agent 在有无 Todo 工具时的实际行为差异。
+  </p>
+
+  <div class="card coral">
+    <h3>场景 A：没有 Todo（s02 的行为）</h3>
+    <div class="timeline">
+      <div class="timeline-item"><strong>轮次 1</strong>：LLM 直接动手，<code>read_file hello.py</code>。没计划。</div>
+      <div class="timeline-item"><strong>轮次 2</strong>：<code>edit_file</code> 加类型标注。</div>
+      <div class="timeline-item"><strong>轮次 3-4</strong>：又读了两个文件，"顺便"改了另一个。</div>
+      <div class="timeline-item"><strong>轮次 5</strong>：上下文已被大量工具结果填满。系统提示里的"加 main guard"已经被挤到注意力边缘。</div>
+      <div class="timeline-item"><strong>轮次 6</strong>：LLM 觉得"差不多了"，返回 stop。— <span style="color:var(--error);">main guard 没加，docstring 写了一半。</span></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px;">
+    <h3>场景 B：有 Todo（s03 的行为）</h3>
+    <div class="timeline">
+      <div class="timeline-item"><strong>轮次 1</strong>：LLM 先调 <code>todo</code>，列 3 项：<br>
+        <span style="font-family:monospace; font-size:12px;">
+        [>] #1: 加类型标注 &nbsp; [ ] #2: 加 docstring &nbsp; [ ] #3: 加 main guard
+        </span>
+      </div>
+      <div class="timeline-item"><strong>轮次 2</strong>：<code>edit_file</code> 加类型标注 → <code>todo</code> 把 #1 标 completed，#2 标 in_progress。</div>
+      <div class="timeline-item"><strong>轮次 3</strong>：<code>edit_file</code> 加 docstring → <code>todo</code> 把 #2 标 completed，#3 标 in_progress。</div>
+      <div class="timeline-item"><strong>轮次 4</strong>：<code>edit_file</code> 加 main guard → <code>todo</code> 全标 completed。</div>
+      <div class="timeline-item"><strong>轮次 5</strong>：LLM 看到 3/3 completed，返回 stop。— <span style="color:var(--success);">全部完成，没有遗漏。</span></div>
+    </div>
+  </div>
+
+  <div class="why-box" style="margin-top:12px;">
+    <div class="q">💡 区别在哪？</div>
+    <div class="a">Todo 列表<strong>始终在对话历史里</strong>。每次 LLM 被调用时都把整个 messages 传过去，而 messages 里一直有最近一次 todo 调用的 tool_result。所以那 3 个 todo 项<strong>永远在 LLM 的注意力范围内</strong>，不会被后来的工具结果冲掉。这就是"外部记忆"的真正含义。</div>
+  </div>
+</section>
+
+<!-- ====== MODULE 4: TodoManager ====== -->
+<section class="section" id="s4">
+  <div class="section-header">
+    <div class="step-num c4">4</div>
+    <h2>TodoManager 内部：它不是一个文件，是一个内存对象</h2>
+  </div>
+
+  <p style="color:var(--text-secondary); margin-bottom:16px;">
+    s03 的 TodoManager 不是写到磁盘的——它就是一个 Python 对象，存在内存里。这意味着：<strong>每次运行 s03，todo 列表都是空的。</strong>（后面 s07 才会把任务持久化到磁盘。）
+  </p>
+
+  <div class="card">
+    <h3>TodoManager 做了三件事</h3>
+    <p><strong>① 验证</strong>：每次模型调 <code>todo</code>，TodoManager 检查数据是否合法——最多 20 项、每项必须有 text、status 只能是 pending/in_progress/completed、<strong>同时只能有一个 in_progress</strong>。如果模型传了不合法的数据（比如两个 in_progress），直接报错。</p>
+    <p><strong>② 存储</strong>：把验证通过的 todo 列表存到 <code>self.items</code>。注意每次 update 是<strong>全量替换</strong>，不是增量追加。模型每次调 todo 都要传完整的列表。</p>
+    <p><strong>③ 渲染</strong>：把 todo 列表变成人类可读的文本格式，作为 tool_result 返回给 LLM：</p>
+    <div class="todo-demo">
+      <span class="in-progress">[&gt;] #1: 添加类型标注</span><br>
+      <span class="pending">[ ] #2: 添加 docstring</span><br>
+      <span class="pending">[ ] #3: 添加 main guard</span><br>
+      <span style="color:var(--text-muted);">(0/3 completed)</span>
+    </div>
+  </div>
+
+  <div class="card gold" style="margin-top:14px;">
+    <h3>为什么强制"同一时间只有一个 in_progress"？</h3>
+    <p>这是 s03 最精妙的设计决策之一。如果允许多个 in_progress，模型会"同时做 5 件事"，每件事都做一半。强制顺序聚焦 = <strong>做完一个，再做下一个</strong>。这是用数据结构约束行为。</p>
+    <p style="margin-top:6px;">另外：TodoManager 只有 40 行代码。一个类 + 两个方法（update + render）。不需要数据库，不需要队列——就是内存里存一个列表。大道至简。</p>
+  </div>
+</section>
+
+<!-- ====== MODULE 5: Nag Reminder ====== -->
+<section class="section" id="s5">
+  <div class="section-header">
+    <div class="step-num c1">5</div>
+    <h2>Nag Reminder：不更新计划就催你</h2>
+  </div>
+
+  <p style="color:var(--text-secondary); margin-bottom:16px;">
+    模型有时候会"忘记"更新 todo。比如连续 4 轮都在做实际工作，没调 todo 工具。这时 harness 会介入：
+  </p>
+
+  <div class="card">
+    <h3>Nag 的工作流程</h3>
+    <p>Agent Loop 里有一个 <code>rounds_since_todo</code> 计数器：</p>
+    <p style="margin-top:8px;">① 每轮循环结束前，检查这轮模型有没有调 todo 工具。<br>② 调了 → 计数器归零。<br>③ 没调 → 计数器 +1。<br>④ 计数器 ≥ 3 → <strong>在 tool_result 消息里注入一条 reminder 文本</strong>。</p>
+    <div class="code-block" style="margin-top:10px;">
+<span class="cm"># 注入 nag 的逻辑（在 agent_loop 中，每轮末尾）</span>
+rounds_since_todo = <span class="num">0</span> <span class="kw">if</span> used_todo <span class="kw">else</span> rounds_since_todo + <span class="num">1</span>
+<span class="kw">if</span> rounds_since_todo >= <span class="num">3</span>:
+    results.<span class="fn">append</span>({<span class="str">"type"</span>: <span class="str">"text"</span>, <span class="str">"text"</span>: <span class="str">"&lt;reminder&gt;Update your todos.&lt;/reminder&gt;"</span>})
+    </div>
+  </div>
+
+  <div class="card coral" style="margin-top:14px;">
+    <h3>关键设计：reminder 不是"系统警告"，它是悄悄塞进对话的</h3>
+    <p>注意注入的 reminder 是 <code>{"type": "text"}</code>，被塞在 <code>results</code> 列表里，和其他 tool_result 一起以 <code>role: "user"</code> 进入 messages。模型看到的是：</p>
+    <div style="background:var(--white); border:1px solid #eee; padding:14px; border-radius:var(--radius-md); margin-top:8px; font-family:'SF Mono',monospace; font-size:13px;">
+      {"role": "user", "content": [<br>
+      &nbsp;&nbsp;{"type": "tool_result", ...},<br>
+      &nbsp;&nbsp;<span style="background:#fff3cd; padding:2px 6px; border-radius:3px;">{"type": "text", "text": "&lt;reminder&gt;Update your todos.&lt;/reminder&gt;"}</span>,<br>
+      ]}
+    </div>
+    <p style="margin-top:8px;">模型把它当成对话的自然一部分来响应，通常会紧接着调一次 <code>todo</code> 来更新状态。这个设计比"系统发警告"自然得多——不会打断模型的思路，只是轻轻拍一下肩膀。</p>
+  </div>
+</section>
+
+<!-- ====== MODULE 6: 代码拆解 ====== -->
+<section class="section" id="s6">
+  <div class="section-header">
+    <div class="step-num c2">6</div>
+    <h2>代码拆解：s03 的三个新东西</h2>
+  </div>
+
+  <div class="layers">
+    <div class="layer">
+      <div class="layer-num">A</div>
+      <div class="card">
+        <h3>TodoManager 类</h3>
+        <p>一个 Python 类，40 行。接收模型传来的 items 列表，验证、存储、渲染。和 s02 的 dispatch map 一样简单——加一个工具，加一个 handler 函数。</p>
+        <div class="code-block">
+<span class="kw">class</span> <span class="fn">TodoManager</span>:
+    <span class="kw">def</span> <span class="fn">update</span>(self, items):
+        <span class="cm"># 验证: max 20, status 必须合法, 只能一个 in_progress</span>
+        <span class="kw">for</span> item <span class="kw">in</span> items:
+            <span class="kw">if</span> item[<span class="str">"status"</span>] <span class="kw">not</span> <span class="kw">in</span> (<span class="str">"pending"</span>,<span class="str">"in_progress"</span>,<span class="str">"completed"</span>):
+                <span class="kw">raise</span> <span class="fn">ValueError</span>(...)
+        self.items = validated
+        <span class="kw">return</span> self.<span class="fn">render</span>()    <span class="cm"># 返回可读的文本格式</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="layer">
+      <div class="layer-num">B</div>
+      <div class="card gold">
+        <h3>dispatch map 加一行（又是这个模式）</h3>
+        <p><code>todo</code> 工具和 bash、read_file 一样注册。handler 就是一个 lambda 调用 TODO.update()。</p>
+        <div class="code-block">
+TOOL_HANDLERS = {
+    <span class="str">"bash"</span>: ..., <span class="str">"read_file"</span>: ..., <span class="str">"write_file"</span>: ..., <span class="str">"edit_file"</span>: ...,
+    <span class="hl">"todo"</span>: <span class="kw">lambda</span> **kw: TODO.<span class="fn">update</span>(kw[<span class="str">"items"</span>]),  <span class="cm"># ← 就这一行</span>
+}
+        </div>
+        <div class="why-box" style="margin-top:8px;"><div class="q">💡 又一次证明 dispatch map 模式的威力——加工具不用改循环。</div></div>
+      </div>
+    </div>
+
+    <div class="layer">
+      <div class="layer-num">C</div>
+      <div class="card coral">
+        <h3>Agent Loop 里的两个改动</h3>
+        <p>Agent Loop 本体多了两样：① 追踪这轮有没有用 todo（<code>used_todo</code> 标记）；② 连续3轮没用就注入 nag。</p>
+        <div class="code-block">
+<span class="kw">def</span> <span class="fn">agent_loop</span>(messages):
+    rounds_since_todo = <span class="num">0</span>                          <span class="cm"># ← 新增：计数器</span>
+    <span class="kw">while</span> <span class="kw">True</span>:
+        response = client.messages.<span class="fn">create</span>(...)
+        <span class="cm"># ... 工具执行 ...</span>
+        used_todo = <span class="kw">False</span>                             <span class="cm"># ← 新增：本轮的标记</span>
+        <span class="kw">for</span> block <span class="kw">in</span> response.content:
+            <span class="kw">if</span> block.type == <span class="str">"tool_use"</span>:
+                <span class="kw">if</span> block.name == <span class="str">"todo"</span>:
+                    used_todo = <span class="kw">True</span>                <span class="cm"># 这轮碰了 todo</span>
+        rounds_since_todo = <span class="num">0</span> <span class="kw">if</span> used_todo <span class="kw">else</span> rounds_since_todo + <span class="num">1</span>
+        <span class="kw">if</span> rounds_since_todo >= <span class="num">3</span>:               <span class="cm"># ← 新增：3 轮没碰就催</span>
+            results.<span class="fn">append</span>({<span class="str">"type"</span>: <span class="str">"text"</span>, <span class="str">"text"</span>: <span class="str">"&lt;reminder&gt;..."</span>})
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== MODULE 7: diff ====== -->
+<section class="section" id="s7">
+  <div class="section-header">
+    <div class="step-num c3">7</div>
+    <h2>s02 vs s03：什么变了</h2>
+  </div>
+
+  <table class="diff-table">
+    <thead><tr><th>组件</th><th>s02</th><th>s03</th></tr></thead>
+    <tbody>
+      <tr><td style="font-weight:800;">工具数量</td><td class="old">4</td><td class="new">5 (+todo)</td></tr>
+      <tr><td style="font-weight:800;">规划能力</td><td class="old">无</td><td class="new">TodoManager 带状态追踪</td></tr>
+      <tr><td style="font-weight:800;">Nag 注入</td><td class="old">无</td><td class="new">3 轮后注入 reminder</td></tr>
+      <tr><td style="font-weight:800;">Agent Loop</td><td>简单分发</td><td class="new">+ rounds_since_todo + nag</td></tr>
+      <tr><td style="font-weight:800;">Dispatch Map</td><td colspan="2" class="same">加一行，模式不变</td></tr>
+      <tr><td style="font-weight:800;">外层 REPL</td><td colspan="2" class="same">完全不变</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ====== MODULE 8: 核心认识 ====== -->
+<section class="section" id="s8">
+  <div class="section-header">
+    <div class="step-num c4">8</div>
+    <h2>从 s03 带走的三个核心认识</h2>
+  </div>
+
+  <div class="principle-grid">
+    <div class="principle-card">
+      <div class="principle-num">01</div>
+      <h4>外部记忆 > 依赖模型记性</h4>
+      <p>模型不是不努力，是记不住。Todo 列表作为外部记忆，始终在对话历史中可见，不会被后来的工具结果冲掉。</p>
+    </div>
+    <div class="principle-card">
+      <div class="principle-num">02</div>
+      <h4>用数据结构约束行为</h4>
+      <p>"同一时间只能一个 in_progress"不是建议，是硬约束。好的 harness 设计用数据验证来引导模型的执行模式，而不是靠提示词"建议"。</p>
+    </div>
+    <div class="principle-card">
+      <div class="principle-num">03</div>
+      <h4>被动注入 > 主动打断</h4>
+      <p>Nag reminder 不是弹窗警告，而是悄悄塞进对话的文本。模型把它当成对话的自然部分来响应。Harness 的干预应该是"不显眼"的。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ====== MODULE 9: 落地案例 ====== -->
+<section class="section" id="s9">
+  <div class="section-header">
+    <div class="step-num c1">9</div>
+    <h2>落地案例：TodoWrite 在真实 AI 产品中的应用</h2>
+  </div>
+
+  <p style="color:var(--text-secondary); margin-bottom:16px;">
+    学完 TodoWrite 之后，你会发现几乎所有处理复杂任务的 AI Agent 都有某种"计划追踪"机制。以下是三个真实案例。
+  </p>
+
+  <div class="card">
+    <h3>📋 场景一：Claude Code 的 TodoWrite 工具（你天天在用的）</h3>
+    <p>你平时用 Claude Code 时看到的那个任务列表——<code>[ ] pending</code>、<code>[>] in_progress</code>、<code>[x] completed</code>——就是 TodoWrite。它就是 s03 的代码跑在 Claude Code 里的样子。</p>
+    <div class="todo-demo" style="margin-top:10px;">
+      <span class="done">[x] #1: 添加登录页面组件</span><br>
+      <span class="done">[x] #2: 实现表单验证逻辑</span><br>
+      <span class="in-progress">[&gt;] #3: 对接后端认证 API</span><br>
+      <span class="pending">[ ] #4: 添加错误处理和提示</span><br>
+      <span class="pending">[ ] #5: 写单元测试</span><br>
+      <span style="color:var(--text-muted);">(2/5 completed)</span>
+    </div>
+    <p style="margin-top:8px;">下次 Claude Code 列出 Todo 时，你就能"看到背后"：<strong>它调了 todo 工具 → TodoManager.update() 验证了数据 → 渲染成这个格式 → 作为 tool_result 注入了对话。</strong>如果 Claude 连着几轮没更新进度，你可能会在对话里看到它突然"自己提醒自己"更新 todo——那就是 nag reminder 在工作。</p>
+  </div>
+
+  <div class="card gold" style="margin-top:14px;">
+    <h3>🤖 场景二：SWE-agent — 学术界的编码 Agent</h3>
+    <p><a href="https://swe-agent.com" style="color:var(--teal);">SWE-agent</a> 是普林斯顿大学开源的编码 Agent，在 SWE-bench 基准测试中名列前茅。它的核心设计之一就是规划：</p>
+    <p style="margin-top:6px;"><strong>开局</strong>：Agent 先查看 issue 描述和代码库结构，生成一个"plan"——列出需要修改的文件和修改思路。<br><strong>执行</strong>：Agent 按 plan 逐项执行，每完成一步就更新进度。<br><strong>反思</strong>：如果某一步失败了，Agent 回到 plan 重新评估。</p>
+    <p style="margin-top:6px;">SWE-agent 的论文里有一个关键数据：<strong>带了 plan 的 Agent 在复杂任务上的成功率比无 plan 的高出 30%+。</strong>这和 s03 的设计直觉完全吻合——没有计划的 Agent 走哪算哪。</p>
+  </div>
+
+  <div class="card sky" style="margin-top:14px;">
+    <h3>🧠 场景三：AutoGPT / BabyAGI — 任务分解 Agent</h3>
+    <p><a href="https://github.com/Significant-Gravitas/AutoGPT" style="color:var(--teal);">AutoGPT</a> 和 <a href="https://github.com/yoheinakajima/babyagi" style="color:var(--teal);">BabyAGI</a> 是 2023 年引爆 AI Agent 热潮的两个开源项目。它们的核心机制就是 TodoWrite 的强化版：</p>
+    <p style="margin-top:6px;"><strong>用户给一个大目标</strong>（"帮我研究新能源汽车市场并写一份报告"）。<br><strong>Agent 自动拆成子任务</strong>：搜索资料 → 阅读关键文章 → 提取数据 → 写大纲 → 写正文 → 排版。<br><strong>每个子任务就是一个 todo</strong>（pending → in_progress → completed）。<br><strong>优先级排序</strong>：Agent 不仅追踪进度，还会动态调整优先级——如果某个子任务发现新线索，会插入新的 todo。</p>
+    <p style="margin-top:6px;">AutoGPT 和 BabyAGI 都因为"上下文管理"问题而难以稳定工作——这正是 s04-s06 要解决的问题。你学到的 TodoWrite 是它们任务管理机制的最小原型。</p>
+  </div>
+
+  <div class="callout" style="margin-top:20px;">
+    <strong>核心迁移：</strong>TodoWrite = <strong>让 Agent 在长任务中不迷路</strong>。不管是 Claude Code 修 bug、SWE-agent 重构代码、还是 AutoGPT 写市场报告——任务越大，plan 越重要。你现在可以把"帮我做 X"升级为"先帮我列出完成 X 需要做的步骤，然后我们一步一步来"。这就是从普通用户到会用 Agent 的用户的跃迁。
+  </div>
+</section>
+
+<section class="next-section">
+  <p style="color:var(--text-muted); margin-bottom:14px; font-size:14px;">
+    s03 有了规划能力，但单个 Agent 遇到大任务还是会超上下文。<br>
+    <strong>s04：怎么把大任务拆成子任务，每个在独立的上下文里执行？</strong>
+  </p>
+  <a href="s04-subagent.html" class="next-arrow">s04: Subagent →</a>
+</section>
+
+</div><!-- /main-inner -->
+</div><!-- /main -->
+
+<script>
+(function() {
+  const navLinks = document.querySelectorAll('.sidebar-nav a[href^="#"]');
+  const sections = [];
+  navLinks.forEach(a => {
+    const id = a.getAttribute('href').substring(1);
+    const el = document.getElementById(id);
+    if (el) sections.push({el, a});
+  });
+  function update() {
+    let current = sections[0];
+    for (const s of sections) {
+      if (s.el.getBoundingClientRect().top <= 120) current = s;
+    }
+    navLinks.forEach(a => a.classList.remove('active'));
+    if (current) current.a.classList.add('active');
+  if (current) current.a.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+  window.addEventListener('scroll', update, {passive: true});
+  update();
+  document.querySelectorAll('.sidebar a').forEach(a => {
+    a.addEventListener('click', () => document.getElementById('sidebar').classList.remove('open'));
+  });
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>s02: Tool Use — Learn Claude Code</title>
+<style>
+:root {
+  --teal: #2BA8A2; --teal-light: #3CC4BD; --teal-dark: #1E8C86; --teal-bg: #E8F6F5;
+  --gold: #FFD23F; --gold-light: #FFE47A; --gold-dark: #E6B800;
+  --coral: #EF6C4A; --coral-dark: #D45233;
+  --cream: #FFF8E7; --sky: #5DADE2; --surface: #EFF8F7; --white: #FFFFFF;
+  --success: #27AE60; --error: #E74C3C;
+  --text: #1a1a2e; --text-secondary: #555; --text-muted: #888;
+  --shadow-teal: 0 4px 20px rgba(43,168,162,0.30);
+  --shadow-gold: 0 4px 20px rgba(255,210,63,0.40);
+  --shadow-coral: 0 4px 20px rgba(239,108,74,0.35);
+  --shadow-card: 0 4px 20px rgba(43,168,162,0.10);
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.08);
+  --radius-sm: 8px; --radius-md: 16px; --radius-lg: 24px; --radius-xl: 32px; --radius-round: 999px;
+  --nav-width: 210px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  background: var(--surface); color: var(--text); line-height: 1.8; -webkit-font-smoothing: antialiased;
+}
+
+/* ---- Sidebar ---- */
+.sidebar {
+  position: fixed; top: 0; left: 0; bottom: 0;
+  width: var(--nav-width); background: var(--white);
+  border-right: 2px dashed var(--teal-light);
+  padding: 20px 0; z-index: 100; overflow-y: auto;
+  box-shadow: 2px 0 20px rgba(0,0,0,0.04);
+}
+.sidebar-header { padding: 0 18px 14px; border-bottom: 2px dashed var(--teal-light); margin-bottom: 12px; }
+.sidebar-header .logo { font-weight: 800; font-size: 14px; color: var(--teal-dark); letter-spacing: 1px; display: flex; align-items: center; gap: 6px; }
+.sidebar-header .badge { display: inline-block; margin-top: 6px; background: var(--gold); color: var(--teal-dark); font-weight: 800; font-size: 10px; padding: 2px 10px; border-radius: var(--radius-round); letter-spacing: 2px; }
+.sidebar-nav { list-style: none; padding: 0 10px; }
+.sidebar-nav li { margin-bottom: 2px; }
+.sidebar-nav a {
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 10px; border-radius: var(--radius-sm);
+  font-size: 12px; font-weight: 600; color: var(--text-secondary);
+  text-decoration: none; transition: all 0.2s ease;
+}
+.sidebar-nav a:hover { background: var(--teal-bg); color: var(--teal-dark); }
+.sidebar-nav a.active { background: var(--teal); color: white; box-shadow: var(--shadow-teal); }
+.sidebar-nav .nav-num {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--teal-bg); color: var(--teal-dark);
+  font-size: 10px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.sidebar-nav a.active .nav-num { background: rgba(255,255,255,0.25); color: white; }
+.sidebar-nav .nav-section {
+  font-size: 10px; font-weight: 800; letter-spacing: 2px;
+  color: var(--text-muted); padding: 14px 14px 6px; text-transform: uppercase;
+}
+/* Back link */
+.sidebar-back {
+  display: flex; align-items: center; gap: 6px;
+  padding: 6px 10px; margin: 0 10px 4px;
+  font-size: 11px; font-weight: 600; color: var(--text-muted);
+  text-decoration: none; border-radius: var(--radius-md);
+  transition: all 0.2s ease;
+}
+.sidebar-back:hover { background: var(--teal-bg); color: var(--teal-dark); }
+.sidebar-back .home-dot {
+  width: 26px; height: 26px; border-radius: var(--radius-sm);
+  background: var(--teal-bg); display: flex; align-items: center; justify-content: center;
+  font-size: 12px; transition: all 0.25s ease;
+}
+.sidebar-back:hover .home-dot { background: var(--teal); transform: scale(1.1); }
+.sidebar-back + .sidebar-back { margin-top: -8px; padding-top: 2px; }
+.sidebar-home-bottom { margin-top: 8px !important; padding-top: 10px !important; border-top: 2px dashed var(--teal-light); }
+
+/* ---- Main ---- */
+.main { margin-left: var(--nav-width); padding: 48px 40px 80px; display: flex; justify-content: center; }
+.main-inner { max-width: 780px; width: 100%; }
+
+/* ---- Hero ---- */
+.hero { text-align: center; padding: 32px 0 44px; }
+.hero-badge { display: inline-block; background: var(--teal-bg); color: var(--teal-dark); font-weight: 800; font-size: 13px; padding: 5px 18px; border-radius: var(--radius-round); letter-spacing: 3px; margin-bottom: 20px; border: 2px dashed var(--teal); }
+.hero h1 { font-size: 48px; font-weight: 800; color: var(--teal-dark); margin-bottom: 12px; }
+.hero h1 .accent { color: var(--coral); }
+.hero-motto { font-size: 16px; color: var(--teal); font-weight: 700; margin-bottom: 8px; }
+.hero-sub { font-size: 15px; color: var(--text-secondary); max-width: 500px; margin: 0 auto; }
+
+/* ---- Section ---- */
+.section { margin-top: 52px; scroll-margin-top: 24px; }
+.section-header { display: flex; align-items: center; gap: 10px; margin-bottom: 24px; padding-bottom: 14px; border-bottom: 3px dashed var(--teal-light); }
+.section-header .step-num { width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; color: white; box-shadow: var(--shadow-teal); flex-shrink: 0; }
+.section-header .step-num.c1 { background: var(--teal); }
+.section-header .step-num.c2 { background: var(--gold-dark); }
+.section-header .step-num.c3 { background: var(--coral); }
+.section-header .step-num.c4 { background: var(--sky); }
+.section-header h2 { font-size: 22px; font-weight: 800; color: var(--teal-dark); }
+
+/* ---- Cards ---- */
+.card { background: var(--white); border-radius: var(--radius-lg); padding: 22px 26px; margin-bottom: 12px; box-shadow: var(--shadow-card); border-left: 5px solid var(--teal); }
+.card.gold  { border-left-color: var(--gold); }
+.card.coral { border-left-color: var(--coral); }
+.card.sky   { border-left-color: var(--sky); }
+.card h3 { font-size: 17px; font-weight: 800; color: var(--teal-dark); margin-bottom: 6px; }
+.card p  { font-size: 14px; color: var(--text-secondary); margin-bottom: 6px; }
+.card p:last-child { margin-bottom: 0; }
+.card code { background: var(--teal-bg); color: var(--teal-dark); padding: 1px 6px; border-radius: 3px; font-size: 12px; font-weight: 600; font-family: "SF Mono", "Fira Code", monospace; }
+
+/* ---- Callout ---- */
+.callout { background: var(--cream); border: 2px dashed var(--gold); border-radius: var(--radius-md); padding: 14px 18px; margin: 14px 0; font-size: 14px; }
+.callout strong { color: var(--coral); }
+.callout.big { font-size: 16px; padding: 20px 24px; text-align: center; }
+
+/* ---- Code ---- */
+.code-block { background: #1a1a2e; color: #d4d4d4; border-radius: var(--radius-md); padding: 16px 20px; margin-top: 10px; overflow-x: auto; font-family: "SF Mono", "Fira Code", "Cascadia Code", monospace; font-size: 12.5px; line-height: 1.85; }
+.code-block .kw  { color: #c792ea; }
+.code-block .fn  { color: #82aaff; }
+.code-block .str { color: #c3e88d; }
+.code-block .cm  { color: #546e7a; font-style: italic; }
+.code-block .hl  { color: #ffd23f; }
+.code-block .num { color: #f78c6c; }
+.code-block .dim { color: #757575; }
+
+/* ---- Diff Table ---- */
+.diff-table { width: 100%; border-collapse: separate; border-spacing: 0; border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-card); margin: 16px 0; }
+.diff-table th { background: var(--teal-dark); color: white; padding: 12px 16px; font-size: 13px; font-weight: 800; text-align: left; }
+.diff-table td { padding: 12px 16px; font-size: 14px; border-bottom: 1px solid #eee; background: var(--white); }
+.diff-table tr:last-child td { border-bottom: none; }
+.diff-table .old { color: var(--coral); font-weight: 600; }
+.diff-table .new { color: var(--teal); font-weight: 600; }
+.diff-table .same { color: var(--text-muted); }
+
+/* ---- Layers ---- */
+.layers { position: relative; }
+.layers::before { content: ''; position: absolute; left: 19px; top: 0; bottom: 0; width: 2px; background: var(--teal-light); border-radius: 1px; }
+.layer { position: relative; padding-left: 44px; margin-bottom: 20px; }
+.layer-num { position: absolute; left: 0; top: 2px; width: 28px; height: 28px; border-radius: 50%; background: var(--teal); color: white; font-weight: 800; font-size: 12px; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-teal); z-index: 1; }
+
+/* ---- Pain Points Grid ---- */
+.pain-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 16px 0; }
+@media (max-width: 640px) { .pain-grid { grid-template-columns: 1fr; } }
+.pain-card { background: var(--white); border-radius: var(--radius-lg); padding: 20px; box-shadow: var(--shadow-card); border-top: 4px solid var(--coral); text-align: center; }
+.pain-card .icon { font-size: 28px; margin-bottom: 8px; }
+.pain-card h4 { font-size: 14px; font-weight: 800; margin-bottom: 4px; color: var(--coral-dark); }
+.pain-card p { font-size: 13px; color: var(--text-secondary); }
+
+/* ---- Comparison ---- */
+.comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin: 16px 0; }
+@media (max-width: 640px) { .comparison { grid-template-columns: 1fr; } }
+.compare-card { background: var(--white); border-radius: var(--radius-lg); padding: 22px; box-shadow: var(--shadow-card); }
+.compare-card.bad  { border-top: 4px solid var(--coral); }
+.compare-card.good { border-top: 4px solid var(--success); }
+.compare-card .label { display: inline-block; font-weight: 800; font-size: 10px; letter-spacing: 2px; padding: 3px 10px; border-radius: var(--radius-round); margin-bottom: 12px; }
+.compare-card.bad  .label { background: #fde8e4; color: var(--coral); }
+.compare-card.good .label { background: #e6f7ee; color: var(--success); }
+.compare-card pre { font-family: "SF Mono", "Fira Code", monospace; font-size: 13px; line-height: 1.8; color: #555; margin-top: 8px; }
+
+/* ---- Principle Grid ---- */
+.principle-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 20px; }
+@media (max-width: 640px) { .principle-grid { grid-template-columns: 1fr; } }
+.principle-card { background: var(--white); border-radius: var(--radius-lg); padding: 22px 18px; text-align: center; box-shadow: var(--shadow-card); transition: transform 0.25s ease, box-shadow 0.25s ease; }
+.principle-card:hover { transform: translateY(-3px); }
+.principle-card:nth-child(1):hover { box-shadow: var(--shadow-teal); }
+.principle-card:nth-child(2):hover { box-shadow: var(--shadow-gold); }
+.principle-card:nth-child(3):hover { box-shadow: var(--shadow-coral); }
+.principle-num { font-size: 34px; font-weight: 800; margin-bottom: 6px; }
+.principle-card:nth-child(1) .principle-num { color: var(--teal); }
+.principle-card:nth-child(2) .principle-num { color: var(--gold-dark); }
+.principle-card:nth-child(3) .principle-num { color: var(--coral); }
+.principle-card h4 { font-size: 14px; font-weight: 800; margin-bottom: 4px; }
+.principle-card p { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+
+/* ---- Why Box ---- */
+.why-box { background: var(--teal-bg); border-radius: var(--radius-md); padding: 12px 16px; margin-top: 8px; }
+.why-box .q { font-weight: 800; font-size: 13px; color: var(--teal-dark); margin-bottom: 2px; }
+.why-box .a { font-size: 13px; color: var(--text-secondary); }
+
+/* ---- Side-by-side code ---- */
+.code-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 14px 0; }
+@media (max-width: 640px) { .code-compare { grid-template-columns: 1fr; } }
+.code-compare .col { background: var(--white); border-radius: var(--radius-md); overflow: hidden; box-shadow: var(--shadow-sm); }
+.code-compare .col-header { padding: 8px 14px; font-size: 12px; font-weight: 800; letter-spacing: 1px; }
+.code-compare .col.bad .col-header { background: #fde8e4; color: var(--coral); }
+.code-compare .col.good .col-header { background: #e6f7ee; color: var(--success); }
+.code-compare .col pre { padding: 10px 14px; font-family: "SF Mono", "Fira Code", monospace; font-size: 12px; line-height: 1.8; color: #555; margin: 0; }
+
+/* ---- Next ---- */
+.next-section { text-align: center; padding: 40px 0 16px; margin-top: 44px; border-top: 2px dashed var(--teal-light); }
+.next-arrow { display: inline-block; background: var(--gold); color: var(--teal-dark); font-weight: 800; padding: 11px 28px; border-radius: var(--radius-round); font-size: 14px; box-shadow: var(--shadow-gold); text-decoration: none; transition: transform 0.2s ease; letter-spacing: 1px; }
+.next-arrow:hover { transform: scale(1.05); }
+
+/* ---- Mobile ---- */
+.mobile-nav-toggle { display: none; position: fixed; top: 12px; left: 12px; z-index: 200; width: 40px; height: 40px; border-radius: 50%; background: var(--teal); color: white; border: none; font-size: 18px; cursor: pointer; box-shadow: var(--shadow-teal); }
+@media (max-width: 768px) {
+  .sidebar { transform: translateX(-100%); transition: transform 0.3s ease; width: 240px; }
+  .sidebar.open { transform: translateX(0); }
+  .main { margin-left: 0; padding: 56px 18px 64px; }
+  .mobile-nav-toggle { display: flex; align-items: center; justify-content: center; }
+  .hero h1 { font-size: 34px; }
+  .diff-table { font-size: 12px; }
+}
+</style>
+</head>
+<body>
+
+<button class="mobile-nav-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+
+<!-- ====== SIDEBAR ====== -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="logo">⚡ Learn Claude Code</div>
+    <div class="badge">s02</div>
+  </div>
+  <a href="s01-agent-loop.html" class="sidebar-back">← s01: Agent Loop</a>
+  <ul class="sidebar-nav">
+    <li><a href="#s1"><span class="nav-num">1</span>问题：bash 的痛点</a></li>
+    <li><a href="#s2"><span class="nav-num">2</span>核心洞察</a></li>
+    <li><a href="#s3"><span class="nav-num">3</span>Dispatch Map 模式</a></li>
+    <li><a href="#s4"><span class="nav-num">4</span>新工具解决了什么</a></li>
+    <li><a href="#s5"><span class="nav-num">5</span>代码拆解</a></li>
+    <li><a href="#s6"><span class="nav-num">6</span>safe_path 沙箱</a></li>
+    <li><a href="#s7"><span class="nav-num">7</span>s01 vs s02 对比</a></li>
+    <li><a href="#s8"><span class="nav-num">8</span>核心认识</a></li>
+    <li><a href="#s9"><span class="nav-num">9</span>落地案例</a></li>
+  </ul>
+  <a href="index.html" class="sidebar-back sidebar-home-bottom"><span class="home-dot">🏠</span>课程首页</a>
+</aside>
+
+<!-- ====== MAIN ====== -->
+<div class="main">
+<div class="main-inner">
+
+<header class="hero">
+  <div class="hero-badge">HARNESS 102</div>
+  <h1>Tool <span class="accent">Use</span></h1>
+  <div class="hero-motto">"加一个工具，只加一个 handler"</div>
+  <p class="hero-sub">循环不用动，新工具注册进 dispatch map 就行。<br>这是 harness 可扩展性的第一个关键模式。</p>
+</header>
+
+<!-- ====== MODULE 1: bash 的痛点 ====== -->
+<section class="section" id="s1">
+  <div class="section-header">
+    <div class="step-num c1">1</div>
+    <h2>s01 只有一个 bash 工具，有什么问题？</h2>
+  </div>
+
+  <p style="color:var(--text-secondary); margin-bottom:16px;">
+    s01 只用 bash 解决一切 —— 读文件用 <code>cat</code>，写文件用 <code>echo > file</code>，编辑用 <code>sed</code>。能跑，但很粗糙：
+  </p>
+
+  <div class="pain-grid">
+    <div class="pain-card">
+      <div class="icon">📏</div>
+      <h4>cat 截断不可控</h4>
+      <p>bash 输出被一刀切 50000 字符。读到哪断了都不知道。结构化工具可以精确控制 offset/limit。</p>
+    </div>
+    <div class="pain-card">
+      <div class="icon">💥</div>
+      <h4>sed 遇到特殊字符就崩</h4>
+      <p>文件里有 <code>/ * .</code> 这些字符时，sed 的正则需要疯狂转义。LLM 经常写出有 bug 的 sed 命令。</p>
+    </div>
+    <div class="pain-card">
+      <div class="icon">🔓</div>
+      <h4>每次 bash 都是不受约束的安全面</h4>
+      <p><code>cat /etc/passwd</code>、<code>rm -rf ../other-project</code>——bash 能访问整个文件系统。没有路径边界。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ====== MODULE 2: 核心洞察 ====== -->
+<section class="section" id="s2">
+  <div class="section-header">
+    <div class="step-num c2">2</div>
+    <h2>核心洞察：加工具不需要改循环</h2>
+  </div>
+
+  <p style="color:var(--text-secondary); margin-bottom:12px;">
+    这是 s02 最关键的认知。对比 s01 和 s02 的 agent_loop：
+  </p>
+
+  <div class="code-compare">
+    <div class="col bad">
+      <div class="col-header">s01 — 硬编码 dispatch</div>
+      <pre><span class="kw">for</span> block <span class="kw">in</span> response.content:
+    <span class="kw">if</span> block.type == <span class="str">"tool_use"</span>:
+        output = <span class="fn">run_bash</span>(block.input[<span class="str">"command"</span>])
+        <span class="cm"># ↑ 只有一个工具，直接写死</span></pre>
+    </div>
+    <div class="col good">
+      <div class="col-header">s02 — 字典 dispatch</div>
+      <pre><span class="kw">for</span> block <span class="kw">in</span> response.content:
+    <span class="kw">if</span> block.type == <span class="str">"tool_use"</span>:
+        handler = TOOL_HANDLERS.<span class="fn">get</span>(block.name)
+        output = <span class="fn">handler</span>(**block.input)
+        <span class="cm"># ↑ 字典查一次，N个工具都一样</span></pre>
+    </div>
+  </div>
+
+  <div class="callout big">
+    <strong>循环的 while True、stop_reason 判断、messages 管理 — 全部没变。</strong><br>
+    变的只是 for 循环里面的 3 行代码。
+  </div>
+
+  <p style="color:var(--text-secondary); margin-top:12px;">
+    如果加一个工具就要改一次循环逻辑，那有 20 个工具时循环就是一团 if/elif 面条。s02 的模式让工具数量从 1 到 100，循环复杂度不变。
+  </p>
+
+  <div class="card coral" style="margin-top:20px;">
+    <h3>🧪 案例：假如你想加第 5 个工具 "grep_file"</h3>
+    <p style="margin-bottom:10px;">用它来在文件里搜索指定文本。我们看看在 s01 风格和 s02 风格下分别要怎么做：</p>
+
+    <div class="code-compare">
+      <div class="col bad">
+        <div class="col-header">❌ s01 风格：改循环逻辑</div>
+        <pre><span class="cm"># 你要钻进 agent_loop 的 while 循环里面，加一个 elif：</span>
+<span class="kw">for</span> block <span class="kw">in</span> response.content:
+    <span class="kw">if</span> block.type == <span class="str">"tool_use"</span>:
+        <span class="kw">if</span> block.name == <span class="str">"bash"</span>:
+            output = <span class="fn">run_bash</span>(...)
+        <span class="kw">elif</span> block.name == <span class="str">"read_file"</span>:   <span class="cm"># 每次加工具</span>
+            output = <span class="fn">run_read</span>(...)       <span class="cm"># 都要来这里</span>
+        <span class="kw">elif</span> block.name == <span class="str">"write_file"</span>:  <span class="cm"># 加一个新的</span>
+            output = <span class="fn">run_write</span>(...)      <span class="cm"># elif 分支</span>
+        <span class="kw">elif</span> block.name == <span class="str">"edit_file"</span>:
+            output = <span class="fn">run_edit</span>(...)
+        <span class="kw">elif</span> block.name == <span class="str">"grep_file"</span>:   <span class="cm"># ← 新加的！</span>
+            output = <span class="fn">run_grep</span>(...)       <span class="cm"># 循环越来越胖</span></pre>
+      </div>
+      <div class="col good">
+        <div class="col-header">✅ s02 风格：只加 3 行，不动循环</div>
+        <pre><span class="cm"># ① 写一个 handler 函数（独立的，不碰循环）</span>
+<span class="kw">def</span> <span class="fn">run_grep</span>(path, pattern):
+    text = <span class="fn">safe_path</span>(path).<span class="fn">read_text</span>()
+    matches = [l <span class="kw">for</span> l <span class="kw">in</span> text.<span class="fn">splitlines</span>() <span class="kw">if</span> pattern <span class="kw">in</span> l]
+    <span class="kw">return</span> <span class="str">"\n"</span>.<span class="fn">join</span>(matches)
+
+<span class="cm"># ② 在 TOOL_HANDLERS 字典加一行（不动循环）</span>
+TOOL_HANDLERS = {
+    <span class="str">"bash"</span>: ..., <span class="str">"read_file"</span>: ..., <span class="str">"write_file"</span>: ...,
+    <span class="str">"grep_file"</span>: <span class="kw">lambda</span> **kw: <span class="fn">run_grep</span>(kw[<span class="str">"path"</span>], kw[<span class="str">"pattern"</span>]),  <span class="cm"># ← 就这！</span>
+}
+
+<span class="cm"># ③ 在 TOOLS 列表加一个 schema（不动循环）</span>
+{<span class="str">"name"</span>: <span class="str">"grep_file"</span>, <span class="str">"description"</span>: <span class="str">"Search text in file"</span>, ...}
+
+<span class="cm"># Agent Loop？一个字都不用改。</span></pre>
+      </div>
+    </div>
+
+    <p style="margin-top:8px; font-size:13px; color:var(--text-secondary);">
+      👆 这就是 dispatch map 模式的核心价值：<strong>循环是封闭的，工具是开放的。</strong>加工具不需要理解循环逻辑，循环逻辑不依赖具体工具。
+    </p>
+  </div>
+</section>
+
+<!-- ====== MODULE 3: Dispatch Map ====== -->
+<section class="section" id="s3">
+  <div class="section-header">
+    <div class="step-num c3">3</div>
+    <h2>Dispatch Map：一个字典解决工具路由</h2>
+  </div>
+
+  <p style="color:var(--text-secondary); margin-bottom:16px;">
+    整个模式就三个部分：<strong>工具 schema（给 LLM 看）+ 处理函数（给 harness 用）+ 映射表（连接两者）。</strong>
+  </p>
+
+  <div class="card">
+    <h3>① 工具 schema 定义（TOOLS 列表）</h3>
+    <p>告诉 LLM "有哪些工具、每个工具接受什么参数"。这是 Anthropic API 的 tool use 协议的一部分。</p>
+    <div class="code-block">
+TOOLS = [
+    {<span class="str">"name"</span>: <span class="str">"read_file"</span>, <span class="str">"description"</span>: <span class="str">"Read file contents."</span>,
+     <span class="str">"input_schema"</span>: {<span class="str">"type"</span>: <span class="str">"object"</span>,
+                      <span class="str">"properties"</span>: {<span class="str">"path"</span>: {<span class="str">"type"</span>: <span class="str">"string"</span>}, <span class="str">"limit"</span>: {<span class="str">"type"</span>: <span class="str">"integer"</span>}},
+                      <span class="str">"required"</span>: [<span class="str">"path"</span>]}},
+    {<span class="str">"name"</span>: <span class="str">"write_file"</span>, ...},  <span class="cm"># 每个工具一个 schema 对象</span>
+    {<span class="str">"name"</span>: <span class="str">"edit_file"</span>, ...},
+    {<span class="str">"name"</span>: <span class="str">"bash"</span>, ...},
+]
+    </div>
+  </div>
+
+  <div class="card gold">
+    <h3>② 处理函数（handler functions）</h3>
+    <p>每个工具一个函数，接收 LLM 传的参数，执行实际操作，返回字符串结果。</p>
+    <div class="code-block">
+<span class="kw">def</span> <span class="fn">run_read</span>(path: <span class="kw">str</span>, limit: <span class="kw">int</span> = <span class="kw">None</span>) -> <span class="kw">str</span>:
+    text = <span class="fn">safe_path</span>(path).<span class="fn">read_text</span>()
+    <span class="kw">if</span> limit: text = <span class="str">"\n"</span>.<span class="fn">join</span>(text.<span class="fn">splitlines</span>()[:limit])
+    <span class="kw">return</span> text[:<span class="num">50000</span>]
+<span class="cm"># run_write(), run_edit(), run_bash() — 每个工具一个独立函数</span>
+    </div>
+  </div>
+
+  <div class="card coral">
+    <h3>③ 映射表（TOOL_HANDLERS 字典）</h3>
+    <p>一个字典，key 是工具名（与 schema 的 name 严格一致），value 是处理函数。<strong>这就是 dispatch map。</strong></p>
+    <div class="code-block">
+TOOL_HANDLERS = {
+    <span class="str">"bash"</span>:       <span class="kw">lambda</span> **kw: <span class="fn">run_bash</span>(kw[<span class="str">"command"</span>]),
+    <span class="str">"read_file"</span>:  <span class="kw">lambda</span> **kw: <span class="fn">run_read</span>(kw[<span class="str">"path"</span>], kw.<span class="fn">get</span>(<span class="str">"limit"</span>)),
+    <span class="str">"write_file"</span>: <span class="kw">lambda</span> **kw: <span class="fn">run_write</span>(kw[<span class="str">"path"</span>], kw[<span class="str">"content"</span>]),
+    <span class="str">"edit_file"</span>:  <span class="kw">lambda</span> **kw: <span class="fn">run_edit</span>(kw[<span class="str">"path"</span>], kw[<span class="str">"old_text"</span>], kw[<span class="str">"new_text"</span>]),
+}
+    </div>
+  </div>
+
+  <div class="why-box" style="margin-top:12px;">
+    <div class="q">💡 为什么用 lambda？不用 lambda 怎么写？</div>
+    <div class="a">
+      LLM 传来的参数是 <code>{"path": "a.py", "limit": 20}</code> 这种字典。lambda 的作用是把字典"拆开"传给函数。<br><br>
+      <strong>用 lambda（代码里用的）：</strong><br>
+      <code>"read_file": lambda **kw: run_read(kw["path"], kw.get("limit"))</code><br><br>
+      <strong>不用 lambda（等价写法，更易读但更啰嗦）：</strong><br>
+      <code>def handle_read(kw): return run_read(kw["path"], kw.get("limit"))</code><br>
+      <code>TOOL_HANDLERS = {"read_file": handle_read, ...}</code><br><br>
+      两者完全等价。lambda 只是一行写完。关键理解：<strong>TOOL_HANDLERS 字典的 value 是一个"函数"</strong>，不管这个函数是 lambda 还是 def 定义的。运行时用 <code>handler(**block.input)</code> 调用它，block.input 就是 LLM 传来的参数字典。
+    </div>
+  </div>
+
+  <div class="card sky" style="margin-top:20px;">
+    <h3>🧪 跟读数据流：一次 "read_file" 调用从头到尾发生了什么</h3>
+    <p style="margin-bottom:12px;">假设用户在 s02 里输入 <code>"看看 requirements.txt 里面有什么"</code>。我们跟踪整个过程：</p>
+
+    <div style="background:var(--white); border-radius:var(--radius-md); padding:16px; font-size:13px; line-height:2; font-family:'SF Mono','Fira Code',monospace; box-shadow:var(--shadow-sm);">
+      <div style="margin-bottom:10px;"><strong>第①步</strong> — LLM 返回的 response.content 里有这样一个 tool_use block：</div>
+      <div style="background:#f8f8f8; padding:10px; border-radius:6px; margin-bottom:10px;">
+        {<br>
+        &nbsp;&nbsp;<span style="color:var(--coral); font-weight:700;">"type": "tool_use"</span>,<br>
+        &nbsp;&nbsp;<span style="color:var(--coral); font-weight:700;">"name": "read_file"</span>,&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#888;">← LLM 决定调用哪个工具</span><br>
+        &nbsp;&nbsp;"id": "toolu_001",<br>
+        &nbsp;&nbsp;<span style="color:var(--coral); font-weight:700;">"input": {"path": "requirements.txt"}</span>&nbsp;&nbsp;<span style="color:#888;">← LLM 填的参数</span><br>
+        }
+      </div>
+
+      <div style="margin-bottom:10px;"><strong>第②步</strong> — Agent Loop 中的这行代码：</div>
+      <div style="background:var(--teal-bg); padding:10px; border-radius:6px; margin-bottom:10px;">
+        handler = TOOL_HANDLERS.<span style="font-weight:700;">get</span>(<span style="color:var(--coral);">"read_file"</span>)<br>
+        <span style="color:#888;">↓ 从字典里取出 key="read_file" 对应的 value</span><br>
+        handler = <span style="font-weight:700;">lambda **kw: run_read(kw["path"], kw.get("limit"))</span>
+      </div>
+
+      <div style="margin-bottom:10px;"><strong>第③步</strong> — 紧接着这行代码：</div>
+      <div style="background:var(--teal-bg); padding:10px; border-radius:6px; margin-bottom:10px;">
+        output = <span style="font-weight:700;">handler</span>(**{"path": "requirements.txt"})<br>
+        <span style="color:#888;">↓ lambda 把字典拆开，等价于调用：</span><br>
+        output = <span style="font-weight:700;">run_read</span>(path=<span style="color:var(--success);">"requirements.txt"</span>, limit=<span style="color:var(--success);">None</span>)
+      </div>
+
+      <div style="margin-bottom:10px;"><strong>第④步</strong> — run_read 函数执行：</div>
+      <div style="background:var(--teal-bg); padding:10px; border-radius:6px; margin-bottom:10px;">
+        ① safe_path(<span style="color:var(--success);">"requirements.txt"</span>) → /Users/xxx/project/requirements.txt ✓<br>
+        ② 读文件内容 → <span style="color:var(--success);">"anthropic>=0.25.0\npython-dotenv>=1.0.0\npyyaml>=6.0"</span><br>
+        ③ 返回这段文本
+      </div>
+
+      <div><strong>第⑤步</strong> — 结果被包装成 tool_result，以 user 角色塞回 messages：</div>
+      <div style="background:#f8f8f8; padding:10px; border-radius:6px;">
+        {<span style="color:var(--teal);">"type": "tool_result"</span>, "tool_use_id": "toolu_001",<br>
+        &nbsp;<span style="color:var(--teal);">"content": "anthropic>=0.25.0\npython-dotenv>=1.0.0\npyyaml>=6.0"</span>}
+      </div>
+    </div>
+
+    <p style="margin-top:10px; font-size:13px; color:var(--text-secondary);">
+      👆 整个过程的关键：<strong>循环代码不需要知道"read_file"是什么。</strong>它只知道：从 TOOL_HANDLERS 字典里取出一个函数，用 LLM 给的参数调用它，把返回值塞回 messages。不管未来加 10 个还是 100 个工具，这 3 行代码始终不变。
+    </p>
+  </div>
+</section>
+
+<!-- ====== MODULE 4: 新工具解决了什么 ====== -->
+<section class="section" id="s4">
+  <div class="section-header">
+    <div class="step-num c4">4</div>
+    <h2>三个新工具，各自解决了 bash 的一个硬伤</h2>
+  </div>
+
+  <div class="comparison">
+    <div class="compare-card bad">
+      <div class="label">❌ bash 方式</div>
+      <pre><span class="kw">bash:</span> echo 'print("hello")' > a.py
+<span class="cm"># 问题：引号嵌套容易出错</span>
+<span class="cm"># 问题：不能 mkdir -p 父目录</span>
+<span class="cm"># 问题：内容含特殊字符就崩</span></pre>
+    </div>
+    <div class="compare-card good">
+      <div class="label">✅ write_file</div>
+      <pre><span class="kw">write_file:</span> path="a.py"
+            content='print("hello")'
+<span class="cm"># 自动创建父目录</span>
+<span class="cm"># 内容原样写入，不需要转义</span>
+<span class="cm"># 返回写入字节数供验证</span></pre>
+    </div>
+  </div>
+
+  <div class="comparison">
+    <div class="compare-card bad">
+      <div class="label">❌ bash 方式</div>
+      <pre><span class="kw">bash:</span> sed -i 's/old_text/new_text/' file.py
+<span class="cm"># 问题：old_text 含 / 就崩</span>
+<span class="cm"># 问题：特殊字符需要疯狂转义</span>
+<span class="cm"># 问题：LLM 经常写出有 bug 的 sed</span></pre>
+    </div>
+    <div class="compare-card good">
+      <div class="label">✅ edit_file</div>
+      <pre><span class="kw">edit_file:</span> path="file.py"
+           old_text="exact string"
+           new_text="replacement"
+<span class="cm"># Python 字符串精确匹配+替换</span>
+<span class="cm"># 不涉及任何 shell 转义</span>
+<span class="cm"># 找不到 old_text 会报错</span></pre>
+    </div>
+  </div>
+
+  <div class="comparison">
+    <div class="compare-card bad">
+      <div class="label">❌ bash 方式</div>
+      <pre><span class="kw">bash:</span> cat long_file.py
+<span class="cm"># 输出在 50000 字符处被一刀切</span>
+<span class="cm"># 不知道切在哪一行</span>
+<span class="cm"># 想读后半段？没法指定 offset</span></pre>
+    </div>
+    <div class="compare-card good">
+      <div class="label">✅ read_file</div>
+      <pre><span class="kw">read_file:</span> path="long_file.py"
+           limit=50
+<span class="cm"># 按行限制，不丢完整行</span>
+<span class="cm"># 返回 "(N more lines)" 提示</span>
+<span class="cm"># 可精确控制读取范围</span></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ====== MODULE 5: 代码拆解 ====== -->
+<section class="section" id="s5">
+  <div class="section-header">
+    <div class="step-num c1">5</div>
+    <h2>代码拆解：s02 的四个组成部分</h2>
+  </div>
+
+  <div class="layers">
+    <div class="layer">
+      <div class="layer-num">A</div>
+      <div class="card">
+        <h3>初始化：多了安全路径的基准</h3>
+        <p>s02 新增了 <code>WORKDIR</code> 和 <code>safe_path()</code>。所有文件操作都基于 WORKDIR，作为路径沙箱的锚点。</p>
+        <div class="code-block">
+WORKDIR = Path.cwd()                           <span class="cm"># 工作目录锚点</span>
+
+<span class="kw">def</span> <span class="fn">safe_path</span>(p: <span class="kw">str</span>) -> Path:
+    path = (WORKDIR / p).<span class="fn">resolve</span>()
+    <span class="kw">if</span> <span class="kw">not</span> path.<span class="fn">is_relative_to</span>(WORKDIR):   <span class="cm"># 防止 ../ 逃逸</span>
+        <span class="kw">raise</span> <span class="fn">ValueError</span>(...)
+    <span class="kw">return</span> path
+        </div>
+      </div>
+    </div>
+
+    <div class="layer">
+      <div class="layer-num">B</div>
+      <div class="card gold">
+        <h3>工具实现：四个独立的处理函数</h3>
+        <p>每个函数内聚一个工具的全部逻辑。路径安全、输出截断、错误处理全在函数内部。</p>
+        <div class="code-block">
+<span class="kw">def</span> <span class="fn">run_read</span>(path, limit=None):              <span class="kw">def</span> <span class="fn">run_write</span>(path, content):
+    text = <span class="fn">safe_path</span>(path).<span class="fn">read_text</span>()            fp = <span class="fn">safe_path</span>(path)
+    <span class="kw">if</span> limit:                                   fp.parent.<span class="fn">mkdir</span>(parents=<span class="kw">True</span>, exist_ok=<span class="kw">True</span>)
+        text = <span class="str">"\n"</span>.<span class="fn">join</span>(...[:limit])           fp.<span class="fn">write_text</span>(content)
+    <span class="kw">return</span> text[:<span class="num">50000</span>]                           <span class="kw">return</span> f<span class="str">"Wrote {len(content)} bytes"</span>
+
+<span class="kw">def</span> <span class="fn">run_edit</span>(path, old_text, new_text):      <span class="kw">def</span> <span class="fn">run_bash</span>(command):
+    fp = <span class="fn">safe_path</span>(path)                           <span class="cm"># (与 s01 相同)</span>
+    text = fp.<span class="fn">read_text</span>()
+    <span class="kw">if</span> old_text <span class="kw">not</span> <span class="kw">in</span> text: <span class="kw">return</span> <span class="str">"not found"</span>
+    fp.<span class="fn">write_text</span>(text.<span class="fn">replace</span>(old_text, new_text, <span class="num">1</span>))
+    <span class="kw">return</span> f<span class="str">"Edited {path}"</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="layer">
+      <div class="layer-num">C</div>
+      <div class="card coral">
+        <h3>Dispatch：字典映射 + 循环中调用</h3>
+        <p>TOOL_HANDLERS 字典（上一节已展示）是静态的映射表。循环中的调用只需要一行查找：<code>handler = TOOL_HANDLERS.get(block.name)</code>。</p>
+        <div class="code-block">
+<span class="cm"># Agent Loop 中，工具执行部分（仅改 3 行）</span>
+<span class="kw">for</span> block <span class="kw">in</span> response.content:
+    <span class="kw">if</span> block.type == <span class="str">"tool_use"</span>:
+        handler = TOOL_HANDLERS.<span class="fn">get</span>(block.name)        <span class="cm"># 字典查找</span>
+        output = <span class="fn">handler</span>(**block.input) <span class="kw">if</span> handler       <span class="cm"># 解包调用</span>
+            <span class="kw">else</span> f<span class="str">"Unknown tool: {block.name}"</span>       <span class="cm"># 工具不存在时的兜底</span>
+        results.<span class="fn">append</span>({<span class="str">"type"</span>: <span class="str">"tool_result"</span>, ...})
+        </div>
+        <div class="why-box"><div class="q">💡 对比：如果不用 dispatch map 而用 if/elif</div><div class="a">4个工具就是 4 个 if 分支，20 个工具就是 20 个分支。dispatch map 让工具数量增长时，调用复杂度始终是 O(1) 字典查找。</div></div>
+      </div>
+    </div>
+
+    <div class="layer">
+      <div class="layer-num">D</div>
+      <div class="card sky">
+        <h3>外层：完全不变</h3>
+        <p>REPL 循环、history 管理、输入输出处理 —— 和 s01 一模一样。这就是关键：<strong>工具层面的改动不影响外层架构。</strong></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== MODULE 6: safe_path 沙箱 ====== -->
+<section class="section" id="s6">
+  <div class="section-header">
+    <div class="step-num c2">6</div>
+    <h2>safe_path：路径沙箱是最小但最关键的安全机制</h2>
+  </div>
+
+  <p style="color:var(--text-secondary); margin-bottom:16px;">
+    给 Agent 文件读写能力后，第一个安全问题就是<strong>路径逃逸</strong>。Agent 可能被诱导读写工作区外的文件：
+  </p>
+
+  <div class="code-compare">
+    <div class="col bad">
+      <div class="col-header">❌ 没有 safe_path</div>
+      <pre>path = <span class="str">"../../../.ssh/id_rsa"</span>
+<span class="fn">open</span>(path).<span class="fn">read</span>()  <span class="cm"># 读到了！</span></pre>
+    </div>
+    <div class="col good">
+      <div class="col-header">✅ 有 safe_path</div>
+      <pre>path = <span class="str">"../../../.ssh/id_rsa"</span>
+safe = (WORKDIR / path).<span class="fn">resolve</span>()
+<span class="cm"># → /Users/xxx/.ssh/id_rsa</span>
+<span class="kw">if not</span> safe.<span class="fn">is_relative_to</span>(WORKDIR):
+    <span class="kw">raise</span> <span class="fn">ValueError</span>(<span class="str">"Path escapes!"</span>)</pre>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px;">
+    <h3>safe_path 做了什么</h3>
+    <p>① <strong>拼接</strong>：<code>WORKDIR / user_path</code> — 把用户给的相对路径拼到工作目录下。</p>
+    <p>② <strong>resolve</strong>：解析所有 <code>..</code> 和符号链接，得到真实的绝对路径。</p>
+    <p>③ <strong>检查</strong>：<code>is_relative_to(WORKDIR)</code> — 真实路径是否还在工作目录内？不在就报错。</p>
+    <p style="margin-top:4px;">注意：safe_path <strong>不止</strong>是安全检查。它让 Agent 可以用相对路径操作（<code>"a.py"</code> 而不是 <code>"/full/path/a.py"</code>），LLM 不需要知道绝对路径。</p>
+  </div>
+</section>
+
+<!-- ====== MODULE 7: s01 vs s02 ====== -->
+<section class="section" id="s7">
+  <div class="section-header">
+    <div class="step-num c3">7</div>
+    <h2>s01 vs s02：什么变了，什么没变</h2>
+  </div>
+
+  <table class="diff-table">
+    <thead><tr><th>组件</th><th>s01</th><th>s02</th></tr></thead>
+    <tbody>
+      <tr>
+        <td style="font-weight:800;">工具数量</td>
+        <td class="old">1（仅 bash）</td>
+        <td class="new">4（bash, read_file, write_file, edit_file）</td>
+      </tr>
+      <tr>
+        <td style="font-weight:800;">Dispatch 方式</td>
+        <td class="old">硬编码：直接调用 run_bash</td>
+        <td class="new">字典映射：TOOL_HANDLERS.get(block.name)</td>
+      </tr>
+      <tr>
+        <td style="font-weight:800;">路径安全</td>
+        <td class="old">无</td>
+        <td class="new">safe_path() 沙箱</td>
+      </tr>
+      <tr>
+        <td style="font-weight:800;">Agent Loop</td>
+        <td colspan="2" class="same">完全不变（while True、stop_reason、messages 管理都一样）</td>
+      </tr>
+      <tr>
+        <td style="font-weight:800;">外层 REPL</td>
+        <td colspan="2" class="same">完全不变</td>
+      </tr>
+      <tr>
+        <td style="font-weight:800;">System Prompt</td>
+        <td colspan="2" class="same">微小调整：从 "Use bash" 变成 "Use tools"</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ====== MODULE 8: 核心认识 ====== -->
+<section class="section" id="s8">
+  <div class="section-header">
+    <div class="step-num c4">8</div>
+    <h2>从 s02 带走的三个核心认识</h2>
+  </div>
+
+  <div class="principle-grid">
+    <div class="principle-card">
+      <div class="principle-num">01</div>
+      <h4>循环是稳定的，工具是可扩展的</h4>
+      <p>Agent Loop 不会因为加工具而改变。好的架构让核心稳定，让扩展点开放。dispatch map 就是这个扩展点。</p>
+    </div>
+    <div class="principle-card">
+      <div class="principle-num">02</div>
+      <h4>专用工具 > 通用工具</h4>
+      <p>bash 能做任何事，但 read_file/write_file/edit_file 在各自领域更好。精确的参数 schema = LLM 调用更准确。工具层面的安全检查 = bash 做不到的沙箱。</p>
+    </div>
+    <div class="principle-card">
+      <div class="principle-num">03</div>
+      <h4>加工具 = 加 handler + 加 schema</h4>
+      <p>以后你要加新工具（grep、git、web），只需要三步：写一个 handler 函数 → 定义一个 schema → 在 TOOL_HANDLERS 字典里加一行。循环碰都不碰。</p>
+    </div>
+  </div>
+</section>
+
+<!-- Next -->
+<!-- ====== MODULE 9: 落地案例 ====== -->
+<section class="section" id="s9">
+  <div class="section-header">
+    <div class="step-num c1">9</div>
+    <h2>落地案例：Dispatch Map 在真实 AI 产品中的应用</h2>
+  </div>
+
+  <p style="color:var(--text-secondary); margin-bottom:16px;">
+    学完 Tool Use 之后，你会注意到所有成熟的 AI Agent 产品都有一套"工具注册系统"。以下是三个真实的 Agent 工具系统案例。
+  </p>
+
+  <div class="card">
+    <h3>🔌 场景一：MCP（Model Context Protocol）— Anthropic 的工具标准</h3>
+    <p>Anthropic 发布的 <a href="https://modelcontextprotocol.io" style="color:var(--teal);">MCP 协议</a> 就是 s02 的 dispatch map 工业化版本。它定义了一个标准：AI 应用如何发现、注册、调用外部工具。</p>
+    <p style="margin-top:6px;"><strong>MCP Server</strong> = 一个工具包（比如 GitHub MCP Server 提供 create_issue、list_prs、search_code 等工具）。<br><strong>MCP Client</strong>（Claude Code）= 自动发现 Server 提供的工具 → 注册到 TOOLS 列表 → LLM 调用时通过 dispatch 分发。</p>
+    <p style="margin-top:6px;">你正在用的 Claude Code 支持 MCP——你在设置里加一个 MCP Server，就相当于往 TOOL_HANDLERS 字典里<strong>批量注册了一组工具</strong>。不需要改 Claude Code 的核心逻辑。这就是 s02 的 dispatch map 模式在工业级产品中的样子。</p>
+  </div>
+
+  <div class="card gold" style="margin-top:14px;">
+    <h3>🔍 场景二：OpenAI Function Calling — ChatGPT 的插件生态</h3>
+    <p>ChatGPT 的"插件"和"Function Calling"功能就是 s02 的 TOOLS 列表 + dispatch map：</p>
+    <p style="margin-top:6px;"><strong>TOOLS 列表</strong>：每个插件声明自己的 functions（名称 + 参数 schema）→ 注册到 ChatGPT 的工具列表。<br><strong>Dispatch</strong>：用户说"帮我订一张明天去上海的机票"→ LLM 判断需要调用"携程插件"的 search_flights function → dispatch 到这个 function → 返回航班列表。</p>
+    <p style="margin-top:6px;">OpenAI 的开发者文档里教你定义 function schema 的方式，和 s02 里定义 TOOLS 的方式<strong>完全一致</strong>：name、description、parameters（就是 input_schema）。你学完 s02 之后，可以直接看懂 OpenAI 的 function calling 文档。</p>
+  </div>
+
+  <div class="card sky" style="margin-top:14px;">
+    <h3>🛠️ 场景三：LangChain 的 Tool 抽象</h3>
+    <p><a href="https://python.langchain.com/docs/how_to/tool_calling/" style="color:var(--teal);">LangChain</a> 是 Python 生态里最流行的 Agent 框架。它的 Tool 系统本质就是 s02 的 dispatch map：</p>
+    <div class="code-block" style="margin-top:10px;">
+<span class="cm"># LangChain 的工具定义（和 s02 的 TOOLS 结构一样）</span>
+<span class="kw">from</span> langchain.tools <span class="kw">import</span> tool
+
+<span class="kw">@tool</span>
+<span class="kw">def</span> <span class="fn">search_web</span>(query: <span class="kw">str</span>) -> <span class="kw">str</span>:
+    <span class="str">"""Search the web for information."""</span>
+    <span class="kw">return</span> web_search(query)
+
+<span class="cm"># agent 内部：TOOL_HANDLERS["search_web"](query="...")</span>
+    </div>
+    <p style="margin-top:8px;">LangChain 用装饰器（@tool）自动把 Python 函数转成工具 schema + handler。但底层原理和 s02 完全一样：<strong>一个函数 = 一个工具，一个名字 = dispatch key，加工具不改循环。</strong>你理解了 s02 的 3 行 dispatch 代码，就理解了 LangChain 几百行 Tool 抽象背后的核心思想。</p>
+  </div>
+
+  <div class="callout" style="margin-top:20px;">
+    <strong>核心迁移：</strong>所有 Agent 工具系统——MCP、OpenAI Function Calling、LangChain Tools——底层都是 s02 的 dispatch map 模式。<strong>你不需要学每个框架的工具系统，你只需要理解：工具 = name + schema + handler function，dispatch = 字典查找。</strong>换任何框架，核心不变。
+  </div>
+</section>
+
+<section class="next-section">
+  <p style="color:var(--text-muted); margin-bottom:14px; font-size:14px;">
+    s02 有了多个工具，但 Agent 接到复杂任务还是容易跑偏。<br>
+    <strong>s03：怎么让 Agent 先列计划、再动手？</strong>
+  </p>
+  <a href="s03-todo-write.html" class="next-arrow">s03: TodoWrite →</a>
+</section>
+
+</div><!-- /main-inner -->
+</div><!-- /main -->
+
+<script>
+(function() {
+  const navLinks = document.querySelectorAll('.sidebar-nav a[href^="#"]');
+  const sections = [];
+  navLinks.forEach(a => {
+    const id = a.getAttribute('href').substring(1);
+    const el = document.getElementById(id);
+    if (el) sections.push({el, a});
+  });
+  function update() {
+    let current = sections[0];
+    for (const s of sections) {
+      if (s.el.getBoundingClientRect().top <= 120) current = s;
+    }
+    navLinks.forEach(a => a.classList.remove('active'));
+    if (current) current.a.classList.add('active');
+  if (current) current.a.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+  window.addEventListener('scroll', update, {passive: true});
+  update();
+  document.querySelectorAll('.sidebar a').forEach(a => {
+    a.addEventListener('click', () => document.getElementById('sidebar').classList.remove('open'));
+  });
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>s01: The Agent Loop — Learn Claude Code</title>
+<style>
+:root {
+  --teal: #2BA8A2; --teal-light: #3CC4BD; --teal-dark: #1E8C86; --teal-bg: #E8F6F5;
+  --gold: #FFD23F; --gold-light: #FFE47A; --gold-dark: #E6B800;
+  --coral: #EF6C4A; --coral-dark: #D45233;
+  --cream: #FFF8E7; --sky: #5DADE2; --surface: #EFF8F7; --white: #FFFFFF;
+  --success: #27AE60;
+  --text: #1a1a2e; --text-secondary: #555; --text-muted: #888;
+  --shadow-teal: 0 4px 20px rgba(43,168,162,0.30);
+  --shadow-gold: 0 4px 20px rgba(255,210,63,0.40);
+  --shadow-coral: 0 4px 20px rgba(239,108,74,0.35);
+  --shadow-card: 0 4px 20px rgba(43,168,162,0.10);
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.08);
+  --radius-sm: 8px; --radius-md: 16px; --radius-lg: 24px; --radius-xl: 32px; --radius-round: 999px;
+  --nav-width: 210px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  background: var(--surface); color: var(--text); line-height: 1.8; -webkit-font-smoothing: antialiased;
+}
+
+/* ---- Fixed Sidebar ---- */
+.sidebar {
+  position: fixed; top: 0; left: 0; bottom: 0;
+  width: var(--nav-width); background: var(--white);
+  border-right: 2px dashed var(--teal-light);
+  padding: 20px 0; z-index: 100;
+  overflow-y: auto;
+  box-shadow: 2px 0 20px rgba(0,0,0,0.04);
+}
+.sidebar-header {
+  padding: 0 18px 14px; border-bottom: 2px dashed var(--teal-light); margin-bottom: 12px;
+}
+.sidebar-header .logo {
+  font-weight: 800; font-size: 15px; color: var(--teal-dark); letter-spacing: 1px;
+  display: flex; align-items: center; gap: 6px;
+}
+.sidebar-header .badge {
+  display: inline-block; margin-top: 8px;
+  background: var(--gold); color: var(--teal-dark);
+  font-weight: 800; font-size: 10px; padding: 2px 10px;
+  border-radius: var(--radius-round); letter-spacing: 2px;
+}
+.sidebar-nav { list-style: none; padding: 0 10px; }
+.sidebar-nav li { margin-bottom: 2px; }
+.sidebar-nav a {
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 10px; border-radius: var(--radius-sm);
+  font-size: 13px; font-weight: 600; color: var(--text-secondary);
+  text-decoration: none; transition: all 0.2s ease;
+  letter-spacing: 0.3px;
+}
+.sidebar-nav a:hover { background: var(--teal-bg); color: var(--teal-dark); }
+.sidebar-nav a.active {
+  background: var(--teal); color: white;
+  box-shadow: var(--shadow-teal);
+}
+.sidebar-nav .nav-num {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--teal-bg); color: var(--teal-dark);
+  font-size: 10px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.sidebar-nav a.active .nav-num { background: rgba(255,255,255,0.25); color: white; }
+.sidebar-back {
+  display: flex; align-items: center; gap: 6px;
+  padding: 6px 10px; margin: 0 10px 4px;
+  font-size: 11px; font-weight: 600; color: var(--text-muted);
+  text-decoration: none; border-radius: var(--radius-md);
+  transition: all 0.2s ease;
+}
+.sidebar-back:hover { background: var(--teal-bg); color: var(--teal-dark); }
+.sidebar-back .home-dot {
+  width: 26px; height: 26px; border-radius: var(--radius-sm);
+  background: var(--teal-bg); display: flex; align-items: center; justify-content: center;
+  font-size: 12px; transition: all 0.25s ease;
+}
+.sidebar-back:hover .home-dot { background: var(--teal); transform: scale(1.1); }
+.sidebar-back + .sidebar-back { margin-top: -8px; padding-top: 2px; }
+.sidebar-home-bottom { margin-top: 8px !important; padding-top: 10px !important; border-top: 2px dashed var(--teal-light); }
+
+/* ---- Main Content ---- */
+.main {
+  margin-left: var(--nav-width);
+  padding: 48px 40px 80px;
+  display: flex; justify-content: center;
+}
+.main-inner { max-width: 780px; width: 100%; }
+
+/* ---- Hero ---- */
+.hero { text-align: center; padding: 32px 0 44px; }
+.hero-badge {
+  display: inline-block; background: var(--teal-bg); color: var(--teal-dark);
+  font-weight: 800; font-size: 13px; padding: 5px 18px; border-radius: var(--radius-round);
+  letter-spacing: 3px; margin-bottom: 20px; border: 2px dashed var(--teal);
+}
+.hero h1 { font-size: 48px; font-weight: 800; color: var(--teal-dark); margin-bottom: 12px; }
+.hero h1 .accent { color: var(--coral); }
+.hero-sub { font-size: 16px; color: var(--text-secondary); max-width: 480px; margin: 0 auto; }
+
+/* ---- Section ---- */
+.section { margin-top: 52px; scroll-margin-top: 24px; }
+.section-header {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 24px; padding-bottom: 14px;
+  border-bottom: 3px dashed var(--teal-light);
+}
+.section-header .step-num {
+  width: 42px; height: 42px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 18px; color: white;
+  box-shadow: var(--shadow-teal); flex-shrink: 0;
+}
+.section-header .step-num.c1 { background: var(--teal); }
+.section-header .step-num.c2 { background: var(--gold-dark); }
+.section-header .step-num.c3 { background: var(--coral); }
+.section-header .step-num.c4 { background: var(--sky); }
+.section-header h2 { font-size: 22px; font-weight: 800; color: var(--teal-dark); }
+
+/* ---- Chat Bubble ---- */
+.chat { display: flex; flex-direction: column; gap: 14px; margin-bottom: 20px; }
+.chat-msg { display: flex; gap: 10px; max-width: 82%; }
+.chat-msg.user { align-self: flex-end; flex-direction: row-reverse; }
+.chat-msg.model { align-self: flex-start; }
+.chat-avatar {
+  width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 800;
+}
+.chat-msg.user .chat-avatar { background: var(--teal-bg); }
+.chat-msg.model .chat-avatar { background: var(--cream); }
+.chat-bubble {
+  padding: 10px 14px; border-radius: var(--radius-md); font-size: 14px; line-height: 1.6;
+}
+.chat-msg.user .chat-bubble { background: var(--teal); color: white; border-bottom-right-radius: 4px; }
+.chat-msg.model .chat-bubble {
+  background: var(--white); border: 1.5px solid #e8e8e8;
+  border-bottom-left-radius: 4px; box-shadow: var(--shadow-sm);
+}
+.chat-bubble .tool-req {
+  display: inline-block; background: #fff3cd; color: #856404;
+  padding: 3px 10px; border-radius: 6px;
+  font-family: "SF Mono", "Fira Code", monospace; font-size: 12px; font-weight: 700;
+  border: 1px dashed var(--gold-dark);
+}
+.chat-bubble code {
+  background: rgba(0,0,0,0.06); padding: 1px 6px; border-radius: 3px;
+  font-size: 13px; font-family: "SF Mono", "Fira Code", monospace;
+}
+
+/* ---- Cards ---- */
+.card {
+  background: var(--white); border-radius: var(--radius-lg);
+  padding: 22px 26px; margin-bottom: 12px;
+  box-shadow: var(--shadow-card); border-left: 5px solid var(--teal);
+}
+.card.gold  { border-left-color: var(--gold); }
+.card.coral { border-left-color: var(--coral); }
+.card.sky   { border-left-color: var(--sky); }
+.card h3 { font-size: 17px; font-weight: 800; color: var(--teal-dark); margin-bottom: 6px; }
+.card p  { font-size: 14px; color: var(--text-secondary); margin-bottom: 6px; }
+.card p:last-child { margin-bottom: 0; }
+.card code { background: var(--teal-bg); color: var(--teal-dark); padding: 1px 6px; border-radius: 3px; font-size: 12px; font-weight: 600; font-family: "SF Mono", "Fira Code", monospace; }
+
+/* ---- Callout ---- */
+.callout {
+  background: var(--cream); border: 2px dashed var(--gold); border-radius: var(--radius-md);
+  padding: 14px 18px; margin: 14px 0; font-size: 14px;
+}
+.callout strong { color: var(--coral); }
+
+/* ---- Why Box ---- */
+.why-box {
+  background: var(--teal-bg); border-radius: var(--radius-md);
+  padding: 12px 16px; margin-top: 8px;
+}
+.why-box .q { font-weight: 800; font-size: 13px; color: var(--teal-dark); margin-bottom: 2px; }
+.why-box .a { font-size: 13px; color: var(--text-secondary); }
+
+/* ---- Code Block ---- */
+.code-block {
+  background: #1a1a2e; color: #d4d4d4; border-radius: var(--radius-md);
+  padding: 16px 20px; margin-top: 10px; overflow-x: auto;
+  font-family: "SF Mono", "Fira Code", "Cascadia Code", monospace;
+  font-size: 12.5px; line-height: 1.85;
+}
+.code-block .kw  { color: #c792ea; }
+.code-block .fn  { color: #82aaff; }
+.code-block .str { color: #c3e88d; }
+.code-block .cm  { color: #546e7a; font-style: italic; }
+.code-block .hl  { color: #ffd23f; }
+
+/* ---- Flow Block ---- */
+.flow-block {
+  background: var(--white); border-radius: var(--radius-lg);
+  padding: 22px 26px; margin-bottom: 14px;
+  box-shadow: var(--shadow-card);
+  font-family: "SF Mono", "Fira Code", monospace;
+  font-size: 13px; line-height: 2.1; overflow-x: auto;
+}
+.flow-block .label {
+  display: inline-block;
+  font-family: -apple-system, sans-serif;
+  font-size: 10px; font-weight: 800; letter-spacing: 2px;
+  padding: 1px 8px; border-radius: var(--radius-round); margin-right: 4px;
+}
+.flow-block .label.user   { background: var(--teal-bg); color: var(--teal-dark); }
+.flow-block .label.model  { background: var(--cream); color: #8a6d00; }
+.flow-block .label.system { background: #fde8e4; color: var(--coral); }
+.flow-block .highlight { background: #fff3cd; padding: 1px 3px; border-radius: 3px; }
+
+/* ---- Diagram ---- */
+.big-diagram {
+  background: var(--white); border-radius: var(--radius-xl);
+  padding: 32px 24px; box-shadow: var(--shadow-teal);
+  text-align: center; margin: 20px 0; overflow-x: auto;
+}
+.big-diagram .loop-box {
+  display: inline-block; border: 3px dashed var(--teal);
+  border-radius: var(--radius-xl); padding: 24px 28px; background: var(--teal-bg);
+}
+.big-diagram .loop-label { font-size: 10px; font-weight: 800; letter-spacing: 3px; color: var(--teal); margin-bottom: 14px; }
+.big-diagram .loop-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.big-diagram .node {
+  padding: 10px 16px; border-radius: var(--radius-md);
+  font-weight: 700; font-size: 12px; white-space: nowrap;
+}
+.big-diagram .node.llm  { background: var(--white); border: 2px solid var(--teal); color: var(--teal-dark); }
+.big-diagram .node.tool { background: #fef0ec; border: 2px solid var(--coral); color: var(--coral-dark); }
+.big-diagram .node.end  { background: #e6f7ee; border: 2px solid var(--success); color: var(--success); }
+.big-diagram .arr { font-size: 18px; font-weight: 800; color: var(--teal); animation: arrPulse 1.5s infinite; }
+@keyframes arrPulse { 0%,100%{opacity:0.3} 50%{opacity:1} }
+.big-diagram .loop-back { margin-top: 14px; font-size: 12px; font-weight: 700; color: var(--coral); }
+
+/* ---- Comparison ---- */
+.comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 16px 0; }
+@media (max-width: 640px) { .comparison { grid-template-columns: 1fr; } }
+.compare-card {
+  background: var(--white); border-radius: var(--radius-lg); padding: 22px; box-shadow: var(--shadow-card);
+}
+.compare-card.bad  { border-top: 4px solid var(--coral); }
+.compare-card.good { border-top: 4px solid var(--success); }
+.compare-card .label {
+  display: inline-block; font-weight: 800; font-size: 10px; letter-spacing: 2px;
+  padding: 3px 10px; border-radius: var(--radius-round); margin-bottom: 12px;
+}
+.compare-card.bad  .label { background: #fde8e4; color: var(--coral); }
+.compare-card.good .label { background: #e6f7ee; color: var(--success); }
+.compare-card pre {
+  font-family: "SF Mono", "Fira Code", monospace; font-size: 13px;
+  line-height: 1.9; color: #555; margin-top: 8px;
+}
+
+/* ---- Principle Grid ---- */
+.principle-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 20px;
+}
+@media (max-width: 640px) { .principle-grid { grid-template-columns: 1fr; } }
+.principle-card {
+  background: var(--white); border-radius: var(--radius-lg);
+  padding: 22px 18px; text-align: center; box-shadow: var(--shadow-card);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.principle-card:hover { transform: translateY(-3px); }
+.principle-card:nth-child(1):hover { box-shadow: var(--shadow-teal); }
+.principle-card:nth-child(2):hover { box-shadow: var(--shadow-gold); }
+.principle-card:nth-child(3):hover { box-shadow: var(--shadow-coral); }
+.principle-num { font-size: 34px; font-weight: 800; margin-bottom: 6px; }
+.principle-card:nth-child(1) .principle-num { color: var(--teal); }
+.principle-card:nth-child(2) .principle-num { color: var(--gold-dark); }
+.principle-card:nth-child(3) .principle-num { color: var(--coral); }
+.principle-card h4 { font-size: 14px; font-weight: 800; margin-bottom: 4px; }
+.principle-card p { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+
+/* ---- Code Layers ---- */
+.layers { position: relative; }
+.layers::before { content: ''; position: absolute; left: 19px; top: 0; bottom: 0; width: 2px; background: var(--teal-light); border-radius: 1px; }
+.layer { position: relative; padding-left: 44px; margin-bottom: 20px; }
+.layer-num {
+  position: absolute; left: 0; top: 0;
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--teal); color: white;
+  font-weight: 800; font-size: 12px;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: var(--shadow-teal); z-index: 1;
+}
+
+/* ---- Next ---- */
+.next-section {
+  text-align: center; padding: 40px 0 16px; margin-top: 44px;
+  border-top: 2px dashed var(--teal-light);
+}
+.next-arrow {
+  display: inline-block; background: var(--gold); color: var(--teal-dark);
+  font-weight: 800; padding: 11px 28px; border-radius: var(--radius-round);
+  font-size: 14px; box-shadow: var(--shadow-gold);
+  text-decoration: none; transition: transform 0.2s ease; letter-spacing: 1px;
+}
+.next-arrow:hover { transform: scale(1.05); }
+
+/* ---- Mobile ---- */
+.mobile-nav-toggle {
+  display: none; position: fixed; top: 12px; left: 12px; z-index: 200;
+  width: 40px; height: 40px; border-radius: 50%; background: var(--teal); color: white;
+  border: none; font-size: 18px; cursor: pointer; box-shadow: var(--shadow-teal);
+}
+@media (max-width: 768px) {
+  .sidebar { transform: translateX(-100%); transition: transform 0.3s ease; width: 240px; }
+  .sidebar.open { transform: translateX(0); }
+  .main { margin-left: 0; padding: 56px 18px 64px; }
+  .mobile-nav-toggle { display: flex; align-items: center; justify-content: center; }
+  .hero h1 { font-size: 34px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Mobile toggle -->
+<button class="mobile-nav-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+
+<!-- ====== SIDEBAR ====== -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="logo">⚡ Learn Claude Code</div>
+    <div class="badge">s01</div>
+  </div>
+  <ul class="sidebar-nav">
+    <li><a href="#s1"><span class="nav-num">1</span>问题起源</a></li>
+    <li><a href="#s2"><span class="nav-num">2</span>人肉循环</a></li>
+    <li><a href="#s3"><span class="nav-num">3</span>循环诞生</a></li>
+    <li><a href="#s4"><span class="nav-num">4</span>两层循环 & 概念</a></li>
+    <li><a href="#s5"><span class="nav-num">5</span>代码拆解</a></li>
+    <li><a href="#s6"><span class="nav-num">6</span>Content Block</a></li>
+    <li><a href="#s7"><span class="nav-num">7</span>真实数据追踪</a></li>
+    <li><a href="#s8"><span class="nav-num">8</span>核心认识</a></li>
+    <li><a href="#s9"><span class="nav-num">9</span>落地案例</a></li>
+  </ul>
+  <a href="index.html" class="sidebar-back sidebar-home-bottom"><span class="home-dot">🏠</span>课程首页</a>
+</aside>
+
+<!-- ====== MAIN ====== -->
+<div class="main">
+<div class="main-inner">
+
+<!-- Hero -->
+<header class="hero">
+  <div class="hero-badge">HARNESS 101</div>
+  <h1>The <span class="accent">Agent</span> Loop</h1>
+  <p class="hero-sub">"一个工具 + 一个 while 循环 = 一个 Agent 的雏形"<br>从零推导这个循环为什么存在、怎么工作。</p>
+</header>
+
+<!-- ====== MODULE 1: 问题起源 ====== -->
+<section class="section" id="s1">
+  <div class="section-header">
+    <div class="step-num c1">1</div>
+    <h2>问题起源：Claude 碰不到真实世界</h2>
+  </div>
+
+  <p style="color:var(--text-secondary); margin-bottom:16px;">
+    打开 Claude，问"1+1等于几"——Claude 回答"2"。一轮结束。这是一次<strong>请求-响应</strong>，没有循环。
+  </p>
+  <p style="color:var(--text-secondary); margin-bottom:20px;">
+    但如果你问"我当前目录下有什么文件？"——Claude 不知道。它看不到你的电脑。<strong>它有推理能力，但碰不到真实世界。</strong>
+  </p>
+
+  <div class="chat">
+    <div class="chat-msg user">
+      <div class="chat-avatar">你</div>
+      <div class="chat-bubble">我当前目录下有什么文件？</div>
+    </div>
+    <div class="chat-msg model">
+      <div class="chat-avatar">C</div>
+      <div class="chat-bubble">我无法访问你的文件系统。</div>
+    </div>
+  </div>
+
+  <div class="callout">
+    <strong>除非</strong>——你给 Claude 一个方式，让它能<strong>请求</strong>执行命令。比如约定：回复里用 <code>RUN:</code> 开头 = 请求执行命令。
+  </div>
+
+  <div class="chat" style="margin-top:16px;">
+    <div class="chat-msg user">
+      <div class="chat-avatar">你</div>
+      <div class="chat-bubble">我当前目录下有什么文件？</div>
+    </div>
+    <div class="chat-msg model">
+      <div class="chat-avatar">C</div>
+      <div class="chat-bubble">我需要查看目录。<br><span class="tool-req">🔧 RUN: ls</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>这就是"工具请求"——Agent 的原点</h3>
+    <p>Claude 的回复不再是纯文本回答，而是一个<strong>工具请求</strong>。模型从"回答问题"变成了"请求行动"。这就是 Agent 的"行动"。</p>
+  </div>
+</section>
+
+<!-- ====== MODULE 2: 人肉循环 ====== -->
+<section class="section" id="s2">
+  <div class="section-header">
+    <div class="step-num c2">2</div>
+    <h2>人肉循环：你在 Claude 和终端之间搬运信息</h2>
+  </div>
+
+  <p style="color:var(--text-secondary); margin-bottom:16px;">
+    Claude 请求 <code>ls</code>，你执行后得到 <code>a.py b.py c.py</code>。你得把这个结果<strong>再发一条消息</strong>告诉 Claude：
+  </p>
+
+  <div class="chat">
+    <div class="chat-msg user"><div class="chat-avatar">你</div><div class="chat-bubble">我当前目录下有什么文件？</div></div>
+    <div class="chat-msg model"><div class="chat-avatar">C</div><div class="chat-bubble"><span class="tool-req">🔧 RUN: ls</span></div></div>
+    <div class="chat-msg user"><div class="chat-avatar">你</div><div class="chat-bubble">ls 的结果是：<code>a.py b.py c.py</code></div></div>
+    <div class="chat-msg model"><div class="chat-avatar">C</div><div class="chat-bubble">你的目录下有 3 个文件：a.py, b.py, c.py</div></div>
+  </div>
+
+  <p style="color:var(--text-secondary); margin-top:16px;">
+    如果任务更复杂——"找出所有 Python 文件，检查有没有 TODO 注释"——Claude 可能需要调<strong>多次</strong>工具：
+  </p>
+  <div class="chat" style="margin-top:8px;">
+    <div class="chat-msg user"><div class="chat-avatar">你</div><div class="chat-bubble">找出所有 Python 文件，检查有没有 TODO 注释</div></div>
+    <div class="chat-msg model"><div class="chat-avatar">C</div><div class="chat-bubble">先列出所有 Python 文件。<br><span class="tool-req">🔧 RUN: ls *.py</span></div></div>
+    <div class="chat-msg user"><div class="chat-avatar">你</div><div class="chat-bubble">结果：a.py  b.py</div></div>
+    <div class="chat-msg model"><div class="chat-avatar">C</div><div class="chat-bubble">搜索 TODO。<br><span class="tool-req">🔧 RUN: grep TODO a.py b.py</span></div></div>
+    <div class="chat-msg user"><div class="chat-avatar">你</div><div class="chat-bubble">a.py:5: # TODO: fix this bug<br>b.py: (无)</div></div>
+    <div class="chat-msg model"><div class="chat-avatar">C</div><div class="chat-bubble">a.py 第5行有一个 TODO：fix this bug。</div></div>
+  </div>
+
+  <div class="callout" style="margin-top:16px;">
+    <strong>核心观察：</strong>每次都是同样模式——Claude 请求工具 → 你执行并返回 → Claude 看结果，决定"还要调？还是可以回答了？"。这个过程可能重复 1 次、10 次。<strong>你不知道到底要几次。你只知道：只要 Claude 还在请求工具，你就继续执行并返回。</strong>你就是一个<strong>人肉循环</strong>。
+  </div>
+</section>
+
+<!-- ====== MODULE 3: 循环诞生 ====== -->
+<section class="section" id="s3">
+  <div class="section-header">
+    <div class="step-num c3">3</div>
+    <h2>循环诞生：把人肉循环变成代码</h2>
+  </div>
+
+  <p style="color:var(--text-secondary); margin-bottom:16px;">
+    把上面的"你来回来去搬运信息"抽象成逻辑，就是两层判断：
+  </p>
+
+  <div class="card">
+    <h3>伪代码</h3>
+    <div class="code-block">
+<span class="kw">while</span> <span class="kw">True</span>:                                    <span class="cm"># ← 反复执行，这就是循环</span>
+    <span class="fn">回复</span> = Claude(对话历史, 可用工具列表)     <span class="cm"># 把整个对话发给 Claude</span>
+    <span class="fn">把回复记入对话历史</span>                       <span class="cm"># 记住 Claude 说了什么</span>
+    <span class="kw">if</span> 回复 <span class="kw">是</span> <span class="str">文本回答</span>:                      <span class="cm"># Claude 觉得可以回答了</span>
+        <span class="kw">break</span>                                <span class="cm"># 退出循环，显示给用户</span>
+    <span class="kw">if</span> 回复 <span class="kw">是</span> <span class="str">工具请求</span>:                      <span class="cm"># Claude 还想调工具</span>
+        <span class="fn">结果</span> = 执行工具(回复.工具参数)           <span class="cm"># 帮它执行</span>
+        <span class="fn">把结果以 user 身份记入对话历史</span>         <span class="cm"># 告诉 Claude 结果</span>
+        <span class="cm"># → 回到 while 开头，再发给 Claude</span>
+    </div>
+  </div>
+
+  <div class="big-diagram">
+    <div class="loop-box">
+      <div class="loop-label">🔄 Agent Loop（while 循环体）</div>
+      <div class="loop-row">
+        <div class="node llm">🧠 LLM 思考+决策</div>
+        <div class="arr">→</div>
+        <div class="node tool">⚡ 执行工具</div>
+        <div class="arr">→</div>
+        <div class="node llm">🔍 观察结果、再思考</div>
+        <div class="arr">→</div>
+        <div class="node end">✅ 决定完成</div>
+      </div>
+      <div class="loop-back">↻ 只要 LLM 还在调工具，就把结果喂回去</div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== MODULE 4: 两层循环 + 概念 ====== -->
+<section class="section" id="s4">
+  <div class="section-header">
+    <div class="step-num c4">4</div>
+    <h2>两层循环 & 名字解释</h2>
+  </div>
+
+  <div class="card">
+    <h3>其实有两个循环：外层 REPL + 内层 Agent Loop</h3>
+    <p><strong>外层 REPL</strong>：用户连续提多个任务。（"创建 a.py"→"再写个 b.py"→"看看 git 状态"）外层每轮调用一次内层。</p>
+    <p style="margin-top:6px;"><strong>内层 Agent Loop</strong>：单个任务内部，Claude 调多次工具，直到完成。</p>
+    <div class="code-block" style="margin-top:8px;">
+<span class="cm"># 外层：REPL（用户交互）      # 内层：Agent Loop（工具执行）</span>
+<span class="kw">while True:</span>                    <span class="kw">def</span> <span class="fn">agent_loop</span>(messages):
+    query = <span class="fn">input</span>(...)              <span class="kw">while True:</span>
+    messages.<span class="fn">append</span>(user_msg)           response = client.messages.<span class="fn">create</span>(...)
+    <span class="fn">agent_loop</span>(messages)  <span class="cm">#→</span>           <span class="kw">if</span> stop_reason != <span class="str">"tool_use"</span>: <span class="kw">return</span>
+    <span class="fn">print</span>(result)                     <span class="cm"># 执行工具，塞回结果，继续循环</span>
+    </div>
+    <p style="margin-top:6px;">外层循环人控制节奏，内层循环模型控制节奏。外层 messages 跨任务保留——所以后面说"再改一下那个文件"，模型记得。</p>
+  </div>
+
+  <div class="card gold">
+    <h3>Agent</h3>
+    <p>就是 Claude（LLM）。能<strong>感知</strong>（读对话历史）、<strong>推理</strong>（理解任务）、<strong>行动</strong>（调用工具）。它不是一个特殊程序，它就是那个模型本身。</p>
+  </div>
+  <div class="card coral">
+    <h3>Agent Loop</h3>
+    <p><strong>一个 while 循环，让 LLM 可以多次调用工具，每次拿到结果后决定下一步，直到它自己判断任务完成。</strong>没有这个循环，LLM 调一次工具就停了，你必须手动把结果贴回去再问一遍。</p>
+  </div>
+</section>
+
+<!-- ====== MODULE 5: 代码拆解 ====== -->
+<section class="section" id="s5">
+  <div class="section-header">
+    <div class="step-num c1">5</div>
+    <h2>代码拆解：s01 的四个组成部分</h2>
+  </div>
+
+  <p style="color:var(--text-secondary); margin-bottom:20px;">
+    s01 总共 120 行，由四个独立组件构成。Agent Loop 只是其中之一：
+  </p>
+
+  <div class="layers">
+    <!-- A -->
+    <div class="layer">
+      <div class="layer-num">A</div>
+      <div class="card">
+        <h3>初始化：身份 + 环境 + 能力</h3>
+        <p>在循环之外，只执行一次。决定 Agent 是谁、在哪、能做什么。</p>
+        <div class="code-block">
+<span class="hl">SYSTEM</span> = <span class="str">"You are a coding agent. Act, don't explain."</span>   <span class="cm"># 角色设定</span>
+client = Anthropic()                                          <span class="cm"># API 连接</span>
+<span class="hl">TOOLS</span> = [{<span class="str">"name"</span>: <span class="str">"bash"</span>, <span class="str">"input_schema"</span>: {<span class="str">"command"</span>: <span class="str">"string"</span>}}]  <span class="cm"># 能力列表</span>
+        </div>
+        <div class="why-box"><div class="q">💡 System Prompt 塑造模型的全部行为模式。短但精确。</div></div>
+      </div>
+    </div>
+
+    <!-- B -->
+    <div class="layer">
+      <div class="layer-num">B</div>
+      <div class="card gold">
+        <h3>工具执行函数：Agent 的"手"</h3>
+        <p>真正在操作系统上执行命令。三个安全约束：黑名单拦截、120s超时、50000字符截断。</p>
+        <div class="code-block">
+<span class="kw">def</span> <span class="fn">run_bash</span>(command):
+    <span class="kw">if</span> <span class="kw">any</span>(d <span class="kw">in</span> command <span class="kw">for</span> d <span class="kw">in</span> [<span class="str">"rm -rf /"</span>, <span class="str">"sudo"</span>, ...]): <span class="kw">return</span> <span class="str">"Blocked"</span>
+    r = subprocess.<span class="fn">run</span>(command, timeout=<span class="num">120</span>, capture_output=<span class="kw">True</span>)
+    <span class="kw">return</span> (r.stdout + r.stderr)[:<span class="num">50000</span>]
+        </div>
+        <div class="why-box"><div class="q">💡 工具是手，harness 决定手能伸多远。这三个约束不是模型的事。</div></div>
+      </div>
+    </div>
+
+    <!-- C -->
+    <div class="layer">
+      <div class="layer-num">C</div>
+      <div class="card coral">
+        <h3>Agent Loop：内层循环</h3>
+        <p>这是核心。接收 messages，反复"调LLM → 执行工具 → 塞结果"，直到 stop_reason 不再是 tool_use。</p>
+        <div class="code-block">
+<span class="kw">def</span> <span class="fn">agent_loop</span>(messages):
+    <span class="kw">while</span> <span class="kw">True</span>:
+        resp = client.messages.<span class="fn">create</span>(messages=messages, tools=TOOLS, ...)
+        messages.<span class="fn">append</span>({<span class="str">"role"</span>: <span class="str">"assistant"</span>, <span class="str">"content"</span>: resp.content})
+        <span class="kw">if</span> resp.stop_reason != <span class="str">"tool_use"</span>: <span class="kw">return</span>       <span class="cm"># 模型决定停止</span>
+        <span class="kw">for</span> block <span class="kw">in</span> resp.content:
+            <span class="kw">if</span> block.type == <span class="str">"tool_use"</span>:
+                output = <span class="fn">run_bash</span>(block.input[<span class="str">"command"</span>])
+        messages.<span class="fn">append</span>({<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: [tool_results]})  <span class="cm"># 冒充 user</span>
+        </div>
+        <div class="why-box"><div class="q">💡 Q: 为什么 while True？A: 你不知道几次。Q: 为什么传整个 messages？A: Claude 没记忆，你替它记。</div></div>
+      </div>
+    </div>
+
+    <!-- D -->
+    <div class="layer">
+      <div class="layer-num">D</div>
+      <div class="card sky">
+        <h3>外层 REPL：用户交互循环</h3>
+        <p>接收用户输入，调用 agent_loop，打印结果，等下一个输入。history 跨任务共享。</p>
+        <div class="code-block">
+history = []
+<span class="kw">while</span> <span class="kw">True</span>:
+    query = <span class="fn">input</span>(<span class="str">"s01 >> "</span>)
+    history.<span class="fn">append</span>({<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: query})
+    <span class="fn">agent_loop</span>(history)          <span class="cm"># → 进入内层循环</span>
+    <span class="fn">print</span>(history[<span class="num">-1</span>][<span class="str">"content"</span>])  <span class="cm"># → 打印 Claude 的最终回答</span>
+        </div>
+        <div class="why-box"><div class="q">💡 这个双层循环结构是所有 AI 编程 Agent 的骨架（Claude Code、Codex、Aider 都是）。</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== MODULE 6: Content Block ====== -->
+<section class="section" id="s6">
+  <div class="section-header">
+    <div class="step-num c2">6</div>
+    <h2>关键细节：response.content 不是纯文本</h2>
+  </div>
+
+  <p style="color:var(--text-secondary); margin-bottom:16px;">
+    <code>response.content</code> 是一个<strong>block 列表</strong>。理解它的结构是理解 Agent Loop 的前提：
+  </p>
+
+  <div class="comparison">
+    <div class="compare-card good">
+      <div class="label">📝 text block — 纯文本回答</div>
+      <pre>{
+  "role": "assistant",
+  "content": [
+    { <span style="color:var(--success);font-weight:700;">"type": "text"</span>,
+      "text": "这里有 3 个文件" }
+  ]
+}
+<span style="color:var(--success);font-size:11px;">stop_reason = "end_turn"</span></pre>
+    </div>
+    <div class="compare-card bad">
+      <div class="label">🔧 tool_use block — 工具调用</div>
+      <pre>{
+  "role": "assistant",
+  "content": [
+    { <span style="color:var(--coral);font-weight:700;">"type": "tool_use"</span>,
+      "id": "toolu_001",
+      "name": "bash",
+      "input": {"command": "ls"} }
+  ]
+}
+<span style="color:var(--coral);font-size:11px;">stop_reason = "tool_use"</span></pre>
+    </div>
+  </div>
+
+  <div class="callout">
+    <strong>tool_use_id 是每个工具调用的唯一标识。</strong>返回 tool_result 时必须带上匹配的 id。如果一次响应里有两个 tool_use block（模型同时请求两个命令），你不能搞混它们的 id。
+  </div>
+</section>
+
+<!-- ====== MODULE 7: 真实数据追踪 ====== -->
+<section class="section" id="s7">
+  <div class="section-header">
+    <div class="step-num c3">7</div>
+    <h2>真实数据追踪：messages 在每一步的变化</h2>
+  </div>
+
+  <p style="color:var(--text-secondary); margin-bottom:8px;">
+    任务："创建一个 hello.py 输出 Hello World"。
+  </p>
+
+  <div class="callout" style="margin-bottom:18px;">
+    <strong>铁律：</strong>Anthropic API 要求 role 严格交替 <code>user → assistant → user → assistant → ...</code>。<strong>Harness 冒充 user 塞 tool_result，就是为了维持这个交替。</strong>
+  </div>
+
+  <div class="flow-block">
+    <span class="label user">状态 0</span> 用户输入后<br>
+    messages = [&nbsp;{<span class="highlight">"role": "user"</span>, "content": "创建 hello.py 输出 Hello World"}&nbsp;]<br>
+    <span style="color:var(--text-muted);font-size:11px;">role序列: [user] → 合法，可以调用 API</span>
+  </div>
+
+  <div class="flow-block" style="border: 2px dashed var(--teal);">
+    <span class="label model">状态 1</span> <strong>Loop 第1次迭代</strong> — Claude 请求工具<br>
+    messages = [<br>
+    &nbsp;&nbsp;{"role": "user", "content": "创建 hello.py ..."},<br>
+    &nbsp;&nbsp;{<span class="highlight">"role": "assistant"</span>, "content": [{"type": "tool_use", "id": "toolu_001", ...}]}<br>
+    ]<br>
+    <span style="color:var(--coral);font-size:11px;">role序列: [user, assistant] — stop_reason="tool_use"，不能停</span>
+  </div>
+
+  <div class="flow-block" style="border: 2px dashed var(--coral);">
+    <span class="label system">状态 2</span> <strong>Harness 执行 + 冒充 user 塞结果</strong><br>
+    messages = [<br>
+    &nbsp;&nbsp;{"role": "user", ...},<br>
+    &nbsp;&nbsp;{"role": "assistant", ...}, &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#888;">← tool_use</span><br>
+    &nbsp;&nbsp;{<span class="highlight">"role": "user"</span>, "content": [{"type": "tool_result", "tool_use_id": "toolu_001", ...}]}<br>
+    ]<br>
+    <span style="color:var(--text-muted);font-size:11px;">role序列: [user, assistant, user] → 合法！可再次调用 API</span>
+  </div>
+
+  <div class="flow-block" style="border: 2px dashed var(--success);">
+    <span class="label model">状态 3</span> <strong>Loop 第2次迭代</strong> — Claude 决定回答<br>
+    messages = [<br>
+    &nbsp;&nbsp;{"role": "user", ...},<br>
+    &nbsp;&nbsp;{"role": "assistant", ...}, &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#888;">← tool_use</span><br>
+    &nbsp;&nbsp;{"role": "user", ...}, &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#888;">← tool_result</span><br>
+    &nbsp;&nbsp;{<span class="highlight">"role": "assistant"</span>, "content": [{"type": "text", "text": "已创建 hello.py"}]}<br>
+    ]<br>
+    <span style="color:var(--success);font-size:11px;">role序列: [user, assistant, user, assistant] — stop_reason="end_turn" ✅</span>
+  </div>
+
+  <div class="card" style="margin-top:14px;">
+    <h3>规律</h3>
+    <p>① <strong>role 严格交替</strong>永不打破。② <strong>Harness 冒充 user</strong>维持交替。③ <strong>Claude 控制退出</strong>，stop_reason 决定一切。</p>
+    <p style="margin-top:4px;"><strong>Agent Loop = 不断往 messages 末尾追加 assistant(tool_use) + user(tool_result)，直到 stop_reason 变成 end_turn。</strong></p>
+  </div>
+</section>
+
+<!-- ====== MODULE 8: 核心认识 ====== -->
+<section class="section" id="s8">
+  <div class="section-header">
+    <div class="step-num c4">8</div>
+    <h2>从 s01 带走的三个核心认识</h2>
+  </div>
+
+  <div class="principle-grid">
+    <div class="principle-card">
+      <div class="principle-num">01</div>
+      <h4>Agent = 模型 + 循环 + 工具</h4>
+      <p>不需要"工作流引擎"、不需要"决策树"。一个 while 循环 + API 就够了。</p>
+    </div>
+    <div class="principle-card">
+      <div class="principle-num">02</div>
+      <h4>循环什么时候停？模型说了算</h4>
+      <p>退出条件是 stop_reason，不是硬编码的"检查任务完成"。信任模型的判断。</p>
+    </div>
+    <div class="principle-card">
+      <div class="principle-num">03</div>
+      <h4>模型没记忆，你替它记</h4>
+      <p>每次 API 调用无状态。messages 列表就是模型的"记忆"。你负责维护它。</p>
+    </div>
+  </div>
+</section>
+
+<!-- Next -->
+<!-- ====== MODULE 9: 落地案例 ====== -->
+<section class="section" id="s9">
+  <div class="section-header">
+    <div class="step-num c1">9</div>
+    <h2>落地案例：Agent Loop 在真实 AI 产品中的应用</h2>
+  </div>
+
+  <p style="color:var(--text-secondary); margin-bottom:16px;">
+    学完 Agent Loop 之后，你会发现几乎所有 AI Agent 产品底层都是这个 while 循环。以下是三个真实的 Agent 产品如何应用这个模式。
+  </p>
+
+  <div class="card">
+    <h3>🤖 场景一：Claude Code 的 Agent Loop（你正在用的）</h3>
+    <p>打开 Claude Code，说"帮我写一个登录页面"。Claude Code 的内部就是你在 s01 学到的那个 while 循环，只不过它比你写的多了几十个工具：</p>
+    <div class="code-block" style="margin-top:8px;">
+<span class="cm"># Claude Code 的核心（简化），和你写的 s01 一模一样</span>
+<span class="kw">while</span> stop_reason == <span class="str">"tool_use"</span>:
+    response = LLM(messages, tools=[Read, Write, Edit, Bash, Glob, Grep, WebFetch, ...])
+    <span class="kw">for</span> block <span class="kw">in</span> response.tool_uses:
+        result = <span class="fn">execute</span>(block)
+        messages.<span class="fn">append</span>(result)
+    </div>
+    <p style="margin-top:8px;"><strong>你学完 s01 之后，回到 Claude Code 里观察它的一次工具调用</strong>：它会先 Read 文件 → 分析内容 → Edit 修改 → 也许再 Bash 运行测试 → 看输出 → 如果失败再改。这个连续的"思考-行动-观察"就是 Agent Loop。你现在能看懂它在干什么了。</p>
+  </div>
+
+  <div class="card gold" style="margin-top:14px;">
+    <h3>🌐 场景二：Browser-Use Agent（让 AI 操作浏览器）</h3>
+    <p><a href="https://github.com/browser-use/browser-use" style="color:var(--teal);">browser-use</a> 是一个开源项目，让 AI Agent 像人一样操作网页——点击按钮、填写表单、滚动页面。它的核心就是 Agent Loop：</p>
+    <p style="margin-top:6px;"><strong>观察</strong>：截取当前网页截图 + DOM 结构 → 发给 LLM。<br><strong>决策</strong>：LLM 返回下一步动作（click 这个按钮 / type 这段文字 / scroll 到下面）。<br><strong>行动</strong>：用 Playwright 执行这个动作。<br><strong>循环</strong>：截取新的网页状态，发给 LLM，直到 LLM 说"任务完成"。</p>
+    <p style="margin-top:6px;">这个工具让非程序员也能自动化网页操作——"帮我在淘宝搜索蓝牙耳机，按销量排序，把前 10 个结果导出到表格"。<strong>底层就是 s01 的 while 循环，只不过工具从 bash 换成了 click/type/scroll。</strong></p>
+  </div>
+
+  <div class="card sky" style="margin-top:14px;">
+    <h3>🏠 场景三：智能家居 Agent（Home Assistant + LLM）</h3>
+    <p>Home Assistant 的 <a href="https://www.home-assistant.io/blog/2024/06/07/ai-agents-for-the-smart-home/" style="color:var(--teal);">LLM Agent 集成</a> 让用户用自然语言控制家里所有设备。它的 agent 循环：</p>
+    <p style="margin-top:6px;"><strong>用户</strong>："我要睡觉了，把家里调成睡眠模式。"<br><strong>LLM</strong>：分析意图 → 调 tool_use：关客厅灯、关窗帘、设空调到 26°C、启动安防。<br><strong>Harness</strong>：执行 4 个工具调用 → 返回结果。<br><strong>LLM</strong>：检查结果 → 灯关了 ✓ 窗帘关了 ✓ 空调设好了 ✓ 安防异常 ✗。<br><strong>LLM</strong>：再调 tool_use：检查安防传感器 → 发现阳台门没关 → 提醒用户。</p>
+    <p style="margin-top:6px;">这就是 s01 的循环在物理世界运行。<strong>工具从 bash 变成了 IoT 设备 API，但 Agent Loop 的结构完全不变。</strong></p>
+  </div>
+
+  <div class="callout" style="margin-top:20px;">
+    <strong>核心迁移：</strong>Agent Loop 是所有 AI Agent 的"心脏"。不管是编程、浏览网页、控制家居、自动驾驶——感知→决策→行动的循环是共通的。你学完 s01 之后，<strong>看任何 AI Agent 产品都可以问自己："它的工具是什么？它的退出条件是什么？它的 messages 是怎么管理的？"</strong>这三个问题能帮你瞬间理解任何 Agent 系统的架构。
+  </div>
+</section>
+
+<section class="next-section">
+  <p style="color:var(--text-muted); margin-bottom:14px; font-size:14px;">
+    s01 只有一个 bash 工具。s02：<strong>当你有很多工具时，怎么优雅地注册和调度它们？</strong>
+  </p>
+  <a href="s02-tool-use.html" class="next-arrow">s02: Tool Use →</a>
+</section>
+
+</div><!-- /main-inner -->
+</div><!-- /main -->
+
+<!-- Scroll spy -->
+<script>
+(function() {
+  const navLinks = document.querySelectorAll('.sidebar-nav a');
+  const sections = [];
+  navLinks.forEach(a => {
+    const id = a.getAttribute('href').substring(1);
+    const el = document.getElementById(id);
+    if (el) sections.push({el, a});
+  });
+  function update() {
+    let current = sections[0];
+    for (const s of sections) {
+      if (s.el.getBoundingClientRect().top <= 120) current = s;
+    }
+    navLinks.forEach(a => a.classList.remove('active'));
+    if (current) current.a.classList.add('active');
+  if (current) current.a.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+  window.addEventListener('scroll', update, {passive: true});
+  update();
+
+  // Close sidebar on mobile when clicking a link
+  document.querySelectorAll('.sidebar-nav a').forEach(a => {
+    a.addEventListener('click', () => {
+      document.getElementById('sidebar').classList.remove('open');
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

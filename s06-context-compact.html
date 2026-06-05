@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>s06: Context Compact — Learn Claude Code</title>
+<style>
+:root{--teal:#2BA8A2;--teal-light:#3CC4BD;--teal-dark:#1E8C86;--teal-bg:#E8F6F5;--gold:#FFD23F;--gold-dark:#E6B800;--coral:#EF6C4A;--coral-dark:#D45233;--cream:#FFF8E7;--sky:#5DADE2;--surface:#EFF8F7;--white:#FFFFFF;--success:#27AE60;--error:#E74C3C;--warning:#F39C12;--text:#1a1a2e;--text-secondary:#555;--text-muted:#888;--shadow-teal:0 4px 20px rgba(43,168,162,0.30);--shadow-gold:0 4px 20px rgba(255,210,63,0.40);--shadow-card:0 4px 20px rgba(43,168,162,0.10);--radius-sm:8px;--radius-md:16px;--radius-lg:24px;--radius-round:999px;--nav-width:210px}
+*{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--surface);color:var(--text);line-height:1.8}
+.sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--nav-width);background:var(--white);border-right:2px dashed var(--teal-light);padding:20px 0;z-index:100;overflow-y:auto;box-shadow:2px 0 20px rgba(0,0,0,0.04)}
+.sidebar-header{padding:0 18px 14px;border-bottom:2px dashed var(--teal-light);margin-bottom:12px}
+.sidebar-header .logo{font-weight:800;font-size:14px;color:var(--teal-dark);letter-spacing:1px;display:flex;align-items:center;gap:6px}
+.sidebar-header .badge{display:inline-block;margin-top:6px;background:var(--gold);color:var(--teal-dark);font-weight:800;font-size:10px;padding:2px 10px;border-radius:var(--radius-round);letter-spacing:2px}
+.sidebar-nav{list-style:none;padding:0 10px}.sidebar-nav li{margin-bottom:2px}
+.sidebar-nav a{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:var(--radius-sm);font-size:12px;font-weight:600;color:var(--text-secondary);text-decoration:none;transition:all 0.2s ease}
+.sidebar-nav a:hover{background:var(--teal-bg);color:var(--teal-dark)}.sidebar-nav a.active{background:var(--teal);color:white;box-shadow:var(--shadow-teal)}
+.sidebar-nav .nav-num{width:18px;height:18px;border-radius:50%;background:var(--teal-bg);color:var(--teal-dark);font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sidebar-nav a.active .nav-num{background:rgba(255,255,255,0.25);color:white}
+.sidebar-back{display:flex;align-items:center;gap:6px;padding:6px 10px;margin:0 10px 4px;font-size:11px;font-weight:600;color:var(--text-muted);text-decoration:none;border-radius:var(--radius-md);transition:all 0.2s ease}
+.sidebar-back:hover{background:var(--teal-bg);color:var(--teal-dark)}.sidebar-back .home-dot{width:22px;height:22px;border-radius:var(--radius-sm);background:var(--teal-bg);display:flex;align-items:center;justify-content:center;font-size:12px;transition:all 0.25s ease}
+.sidebar-back:hover .home-dot{background:var(--teal);transform:scale(1.1)}.sidebar-home-bottom{margin-top:8px!important;padding-top:10px!important;border-top:2px dashed var(--teal-light)}
+.main{margin-left:var(--nav-width);padding:48px 40px 80px;display:flex;justify-content:center}.main-inner{max-width:780px;width:100%}
+.hero{text-align:center;padding:32px 0 44px}.hero-badge{display:inline-block;background:var(--teal-bg);color:var(--teal-dark);font-weight:800;font-size:13px;padding:5px 18px;border-radius:var(--radius-round);letter-spacing:3px;margin-bottom:20px;border:2px dashed var(--teal)}
+.hero h1{font-size:48px;font-weight:800;color:var(--teal-dark);margin-bottom:12px}.hero h1 .accent{color:var(--coral)}
+.hero-motto{font-size:16px;color:var(--teal);font-weight:700;margin-bottom:8px}.hero-sub{font-size:15px;color:var(--text-secondary);max-width:560px;margin:0 auto}
+.section{margin-top:52px;scroll-margin-top:24px}.section-header{display:flex;align-items:center;gap:10px;margin-bottom:24px;padding-bottom:14px;border-bottom:3px dashed var(--teal-light)}
+.section-header .step-num{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;color:white;box-shadow:var(--shadow-teal);flex-shrink:0}
+.section-header .step-num.c1{background:var(--teal)}.c2{background:var(--gold-dark)}.c3{background:var(--coral)}.c4{background:var(--sky)}
+.section-header h2{font-size:22px;font-weight:800;color:var(--teal-dark)}
+.card{background:var(--white);border-radius:var(--radius-lg);padding:22px 26px;margin-bottom:16px;box-shadow:var(--shadow-card);border-left:5px solid var(--teal)}
+.card.gold{border-left-color:var(--gold)}.card.coral{border-left-color:var(--coral)}.card.sky{border-left-color:var(--sky)}
+.card h3{font-size:17px;font-weight:800;color:var(--teal-dark);margin-bottom:8px}.card h4{font-size:15px;font-weight:700;color:var(--teal-dark);margin:12px 0 6px}
+.card p{font-size:14px;color:var(--text-secondary);margin-bottom:6px}.card p:last-child{margin-bottom:0}
+.card code{background:var(--teal-bg);color:var(--teal-dark);padding:1px 6px;border-radius:3px;font-size:12px;font-weight:600;font-family:"SF Mono","Fira Code",monospace}
+.card ul,.card ol{padding-left:20px;margin:8px 0}.card li{font-size:14px;color:var(--text-secondary);margin-bottom:4px}
+.callout{background:var(--cream);border:2px dashed var(--gold);border-radius:var(--radius-md);padding:14px 18px;margin:14px 0;font-size:14px}.callout strong{color:var(--coral)}.callout.big{font-size:16px;padding:20px 24px;text-align:center}
+.code-block{background:#1a1a2e;color:#d4d4d4;border-radius:var(--radius-md);padding:16px 20px;margin-top:10px;overflow-x:auto;font-family:"SF Mono","Fira Code",monospace;font-size:12.5px;line-height:1.85}
+.code-block .kw{color:#c792ea}.code-block .fn{color:#82aaff}.code-block .str{color:#c3e88d}.code-block .cm{color:#546e7a;font-style:italic}.code-block .hl{color:#ffd23f}.code-block .num{color:#f78c6c}
+.diff-table{width:100%;border-collapse:separate;border-spacing:0;border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow-card);margin:16px 0}
+.diff-table th{background:var(--teal-dark);color:white;padding:12px 16px;font-size:13px;font-weight:800;text-align:left}
+.diff-table td{padding:12px 16px;font-size:14px;border-bottom:1px solid #eee;background:var(--white)}.diff-table tr:last-child td{border-bottom:none}
+.diff-table .old{color:var(--coral);font-weight:600}.diff-table .new{color:var(--teal);font-weight:600}.diff-table .same{color:var(--text-muted)}
+.why-box{background:var(--teal-bg);border-radius:var(--radius-md);padding:12px 16px;margin-top:8px}.why-box .q{font-weight:800;font-size:13px;color:var(--teal-dark);margin-bottom:4px}.why-box .a{font-size:13px;color:var(--text-secondary)}
+.layers{position:relative}.layers::before{content:'';position:absolute;left:19px;top:0;bottom:0;width:2px;background:var(--teal-light);border-radius:1px}
+.layer{position:relative;padding-left:44px;margin-bottom:20px}.layer-num{position:absolute;left:0;top:2px;width:28px;height:28px;border-radius:50%;background:var(--teal);color:white;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-teal);z-index:1}
+.principle-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:20px}@media(max-width:640px){.principle-grid{grid-template-columns:1fr}}
+.principle-card{background:var(--white);border-radius:var(--radius-lg);padding:22px 18px;text-align:center;box-shadow:var(--shadow-card);transition:transform 0.25s ease,box-shadow 0.25s ease}
+.principle-card:hover{transform:translateY(-3px)}.principle-card:nth-child(1):hover{box-shadow:var(--shadow-teal)}.principle-card:nth-child(2):hover{box-shadow:var(--shadow-gold)}.principle-card:nth-child(3):hover{box-shadow:0 4px 20px rgba(239,108,74,0.35)}
+.principle-num{font-size:34px;font-weight:800;margin-bottom:6px}.principle-card:nth-child(1) .principle-num{color:var(--teal)}.principle-card:nth-child(2) .principle-num{color:var(--gold-dark)}.principle-card:nth-child(3) .principle-num{color:var(--coral)}
+.principle-card h4{font-size:14px;font-weight:800;margin-bottom:6px}.principle-card p{font-size:13px;color:var(--text-secondary);line-height:1.65}
+.pipe{display:flex;flex-direction:column;gap:0;margin:16px 0;align-items:center}.pipe-step{width:100%;max-width:600px;background:var(--white);border-radius:var(--radius-lg);padding:18px 22px;box-shadow:var(--shadow-card);text-align:center}.pipe-step.l1{border-left:5px solid var(--teal)}.pipe-step.l2{border-left:5px solid var(--gold)}.pipe-step.l3{border-left:5px solid var(--coral)}.pipe-arrow{text-align:center;font-size:20px;color:var(--teal);padding:4px 0}
+.pipe-step .layer-badge{display:inline-block;font-weight:800;font-size:11px;letter-spacing:2px;padding:3px 10px;border-radius:var(--radius-round);margin-bottom:8px}
+.pipe-step.l1 .layer-badge{background:var(--teal-bg);color:var(--teal-dark)}.pipe-step.l2 .layer-badge{background:var(--cream);color:#8a6d00}.pipe-step.l3 .layer-badge{background:#fde8e4;color:var(--coral)}
+.pipe-step h4{font-size:15px;font-weight:800;margin-bottom:4px}.pipe-step p{font-size:13px;color:var(--text-secondary)}
+.msg-compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}@media(max-width:640px){.msg-compare{grid-template-columns:1fr}}
+.msg-col{background:var(--white);border-radius:var(--radius-lg);padding:16px;box-shadow:var(--shadow-sm);font-family:"SF Mono","Fira Code",monospace;font-size:11px;line-height:1.7;overflow-x:auto}
+.msg-col h4{font-family:-apple-system,sans-serif;font-size:12px;font-weight:800;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid #eee}
+.msg-col .placeholder{color:var(--coral);font-style:italic}.msg-col .dim{color:var(--text-muted)}.msg-col .keep{color:var(--teal);font-weight:700}
+.tradeoff-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}@media(max-width:640px){.tradeoff-grid{grid-template-columns:1fr}}
+.tradeoff-box{background:var(--white);border-radius:var(--radius-lg);padding:20px;box-shadow:var(--shadow-card)}
+.tradeoff-box.aggressive{border-top:4px solid var(--coral)}.tradeoff-box.conservative{border-top:4px solid var(--success)}
+.tradeoff-box h4{font-size:14px;font-weight:800;margin-bottom:8px}
+.tradeoff-box p{font-size:13px;color:var(--text-secondary);margin-bottom:4px}
+.next-section{text-align:center;padding:40px 0 16px;margin-top:44px;border-top:2px dashed var(--teal-light)}
+.next-arrow{display:inline-block;background:var(--gold);color:var(--teal-dark);font-weight:800;padding:11px 28px;border-radius:var(--radius-round);font-size:14px;box-shadow:var(--shadow-gold);text-decoration:none;transition:transform 0.2s ease;letter-spacing:1px}.next-arrow:hover{transform:scale(1.05)}
+.mobile-nav-toggle{display:none;position:fixed;top:12px;left:12px;z-index:200;width:40px;height:40px;border-radius:50%;background:var(--teal);color:white;border:none;font-size:18px;cursor:pointer;box-shadow:var(--shadow-teal)}
+@media(max-width:768px){.sidebar{transform:translateX(-100%);transition:transform 0.3s ease;width:240px}.sidebar.open{transform:translateX(0)}.main{margin-left:0;padding:56px 18px 64px}.mobile-nav-toggle{display:flex;align-items:center;justify-content:center}.hero h1{font-size:34px}}
+</style>
+</head>
+<body>
+
+<button class="mobile-nav-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header"><div class="logo">⚡ Learn Claude Code</div><div class="badge">s06</div></div>
+  <a href="s05-skill-loading.html" class="sidebar-back">← s05: Skill Loading</a>
+  <ul class="sidebar-nav">
+    <li><a href="#s1"><span class="nav-num">1</span>问题：上下文满了</a></li>
+    <li><a href="#s2"><span class="nav-num">2</span>三层压缩架构</a></li>
+    <li><a href="#s3"><span class="nav-num">3</span>案例：读 30 个文件</a></li>
+    <li><a href="#s4"><span class="nav-num">4</span>Layer 1 深度解析</a></li>
+    <li><a href="#s5"><span class="nav-num">5</span>Layer 2 深度解析</a></li>
+    <li><a href="#s6"><span class="nav-num">6</span>Layer 3 & 循环集成</a></li>
+    <li><a href="#s7"><span class="nav-num">7</span>参数调优 & 记忆模型</a></li>
+    <li><a href="#s8"><span class="nav-num">8</span>核心认识</a></li>
+    <li><a href="#s9"><span class="nav-num">9</span>落地案例</a></li>
+  </ul>
+  <a href="index.html" class="sidebar-back sidebar-home-bottom"><span class="home-dot">🏠</span>课程首页</a>
+</aside>
+
+<div class="main"><div class="main-inner">
+
+<header class="hero">
+  <div class="hero-badge">HARNESS 106</div>
+  <h1>Context <span class="accent">Compact</span></h1>
+  <div class="hero-motto">"上下文总会满，要有办法腾地方"</div>
+  <p class="hero-sub">这是 Claude Code 记忆管理的精髓。<br>上下文窗口是 Agent 的"工作记忆"——有限、昂贵、需要主动管理。<br>三层压缩让 Agent 学会策略性遗忘，换来无限会话。</p>
+</header>
+
+<!-- ====== M1 ====== -->
+<section class="section" id="s1">
+  <div class="section-header"><div class="step-num c1">1</div><h2>为什么上下文压缩是 Agent 工程的基石问题</h2></div>
+
+  <p style="color:var(--text-secondary); margin-bottom:16px;">
+    如果你只学 s01-s05 搭建了一个 Agent，它会在一个小时内撞墙——上下文窗口满了。这不是"优化"问题，是<strong>生存问题</strong>。没有压缩机制，Agent 根本不能在大项目里持续工作。
+  </p>
+
+  <div class="card coral">
+    <h3>上下文窗口的三个硬约束</h3>
+    <p><strong>① 物理上限</strong>：Claude 当前支持 200k token。一个 500 行的 Python 文件 = ~2,000 token。读 30 个文件 + 跑 20 条命令 + system prompt + 对话历史 → 轻松突破 100k。在大型项目里（几百个文件、几千行代码），Agent 可能读不到 10% 的代码库就满了。</p>
+    <p style="margin-top:8px;"><strong>② 有效注意力衰减</strong>：LLM 的注意力机制不是完美的。即使技术上能塞 200k token，<strong>模型对早期内容的关注度随距离衰减</strong>。"大海捞针"测试表明，当信息被埋在大量无关内容中时，LLM 的召回率下降。上下文越长，噪声越多，信号越弱。</p>
+    <p style="margin-top:8px;"><strong>③ 边际成本递增</strong>：每次 API 调用都把整个 messages 数组发给 LLM。100k token 的 messages × 10 轮 = 1M token 传输。这是真金白银的成本。而且响应时间随输入长度增长——100k token 的请求比 10k token 的请求慢得多。</p>
+  </div>
+
+  <div class="card" style="margin-top:14px;">
+    <h3>为什么之前的课程没遇到这个问题？</h3>
+    <p>s01-s05 的任务都很短——读几个文件、改几行代码。messages 最多几千 token。但在真实使用中（比如你现在和我对话的这个会话），上下文可能已经累积了数万甚至数十万 token。</p>
+    <p style="margin-top:6px;"><strong>压缩不是"优化"，是 Agent 从 demo 走向产品的必经之路。</strong>没有压缩的 Agent 就像没有垃圾回收的程序——能跑，但早晚会死。</p>
+  </div>
+
+  <div class="callout big">
+    <strong>压缩的本质问题：</strong>messages 里有<strong>两类信息</strong>——<br>🔄 可再生信息（文件内容、命令输出）→ 可以丢掉，需要时重新获取<br>💎 不可再生信息（用户意图、关键决策、当前状态）→ 必须保留<br>好的压缩 = 精准区分这两类，大胆丢前者，小心保后者。
+  </div>
+</section>
+
+<!-- ====== M2 ====== -->
+<section class="section" id="s2">
+  <div class="section-header"><div class="step-num c2">2</div><h2>三层压缩架构：轻量清理 → 阈值触发 → 主动请求</h2></div>
+
+  <p style="color:var(--text-secondary); margin-bottom:16px;">
+    s06 没有用"一种压缩算法解决所有问题"。它用了<strong>三层</strong>——每层解决不同场景，激进程度递增。这就像人的记忆系统：几秒前的细节还在（L1 未压缩）、昨天的对话只剩要点（L2 摘要）、需要时可以翻日记（L3 + transcript）。
+  </p>
+
+  <div class="pipe">
+    <div class="pipe-step l1">
+      <div class="layer-badge">LAYER 1 — 每轮自动，静默执行</div>
+      <h4>micro_compact（微压缩）</h4>
+      <p>每次 LLM 调用前执行。遍历 messages，将超过 3 轮的旧 tool_result 替换为占位符 <code>[Previous: used {tool}]</code>。<strong>保留 read_file 输出</strong>（参考资料不应压缩）。修改原数组，零内存分配。模型感知不到——它只看到旧结果变短了。</p>
+    </div>
+    <div class="pipe-arrow">↓ 微压缩不够 → token 仍超标？</div>
+    <div class="pipe-step l2">
+      <div class="layer-badge">LAYER 2 — 阈值触发，重量级操作</div>
+      <h4>auto_compact（自动压缩）</h4>
+      <p>当 <code>estimate_tokens(messages) > 50,000</code> 时触发。① 完整对话保存到 <code>.transcripts/</code>（JSONL 格式，可恢复）；② 调用 LLM 做摘要（完成了什么 → 当前状态 → 关键决策）；③ <strong>将所有 messages 替换为单条摘要消息</strong>。从几万 token → ~500 token。</p>
+    </div>
+    <div class="pipe-arrow">↓ Agent 自己觉得需要整理思路？</div>
+    <div class="pipe-step l3">
+      <div class="layer-badge">LAYER 3 — Agent 主动触发</div>
+      <h4>compact 工具（手动压缩）</h4>
+      <p>Agent 调用 <code>compact</code> 工具 → 和 auto_compact 同样的摘要机制 → 替换 messages → 退出当前循环。由 Agent 的判断而非阈值触发。<strong>让 Agent 拥有感知并管理自己记忆的能力。</strong></p>
+    </div>
+  </div>
+
+  <div class="callout" style="margin-top:16px;">
+    <strong>为什么是三层？</strong>如果只有 L2（阈值压缩），Agent 会在 49,999 token 时被几千 token 的旧工具结果拖累——L1 解决了这个问题。如果只有 L1，Agent 在长对话中仍然会满——L2 解决了这个问题。如果只有 L1+L2，Agent 在需要重新整理思路时只能等阈值——L3 让 Agent 掌握了主动权。<strong>三层各司其职，不是冗余，是覆盖了三种不同的压缩需求。</strong>
+  </div>
+</section>
+
+<!-- ====== M3 ====== -->
+<section class="section" id="s3">
+  <div class="section-header"><div class="step-num c3">3</div><h2>案例追踪：读 30 个文件，有压缩 vs 无压缩的完整对比</h2></div>
+
+  <p style="color:var(--text-secondary); margin-bottom:16px;">
+    任务：<strong>"读 agents/ 目录下所有 .py 文件，总结每个文件的功能"</strong>。假设该目录有 12 个 Python 文件（s01-s12），每个约 150 行。
+  </p>
+
+  <div class="card coral">
+    <h3>场景 A：没有压缩（s05 及之前版本的默认行为）</h3>
+    <p>每读一个文件，~2,000 token 永久进入 messages。读到第 8 个时 messages 已有 ~16,000 token。读到第 12 个时 ~24,000 token。</p>
+    <p style="margin-top:8px;"><strong>具体会发生什么</strong>：Agent 在读第 10 个文件时，第 1-3 个文件的内容在注意力边缘。最终写总结时，由于早期文件内容已被后来的大量文本"推到注意力深处"，LLM 可能模糊处理甚至遗漏它们。而且这 12 个文件的全文在后续对话中永久占据上下文——用户说"帮我改 s01"，Agent 不需要记得 s02-s12 的每一个函数实现。</p>
+  </div>
+
+  <div class="card" style="margin-top:14px;">
+    <h3>场景 B：有压缩（s06）——跟踪 messages 的演变</h3>
+
+    <div class="msg-compare" style="margin-top:12px;">
+      <div class="msg-col"><h4>📦 压缩前（读完 12 个文件）</h4>
+        <span class="dim">[system] ...</span><br>
+        <span class="dim">[user] 读 agents/ 目录下所有 .py</span><br>
+        <span class="dim">[assistant] tool_use: read_file s01</span><br>
+        <span style="color:var(--coral);">[tool_result] s01 完整代码 (2000t)</span><br>
+        <span class="dim">[assistant] tool_use: read_file s02</span><br>
+        <span style="color:var(--coral);">[tool_result] s02 完整代码 (2000t)</span><br>
+        <span class="dim">... 读到 s10 ...</span><br>
+        <span style="color:var(--coral);">[tool_result] s10 完整代码 (2000t)</span><br>
+        <span style="color:var(--teal);">[tool_result] s11 完整代码 ← 最近3个保留全文</span><br>
+        <span style="color:var(--teal);">[tool_result] s12 完整代码 ← 最新</span><br>
+        <span style="color:var(--coral);font-weight:700;">总计：~28,000 token</span>
+      </div>
+      <div class="msg-col"><h4>📦 压缩后（micro_compact 执行后）</h4>
+        <span class="dim">[system] ...</span><br>
+        <span class="dim">[user] 读 agents/ 目录下所有 .py</span><br>
+        <span class="dim">[assistant] tool_use: read_file s01</span><br>
+        <span class="placeholder">[Previous: used read_file] ← s01 被压</span><br>
+        <span class="dim">[assistant] tool_use: read_file s02</span><br>
+        <span class="placeholder">[Previous: used read_file] ← s02 被压</span><br>
+        <span class="dim">... s03-s09 全部被压 ...</span><br>
+        <span class="placeholder">[Previous: used read_file] ← s10 被压</span><br>
+        <span class="keep">[tool_result] s11 完整代码 ← KEEP_RECENT=3</span><br>
+        <span class="keep">[tool_result] s12 完整代码 ← 保留全文</span><br>
+        <span style="color:var(--success);font-weight:700;">总计：~6,000 token（省了 78%）</span>
+      </div>
+    </div>
+
+    <p style="margin-top:10px;"><strong>关键观察</strong>：s01-s10 的文件内容虽然被替换成了占位符，但 <strong>Agent 知道"我以前读过 s01"</strong>——这是工具调用记录（assistant 的 tool_use block）没有被删除，只是 tool_result 内容被压缩了。如果后续需要 s01 的具体内容——<strong>重新读一遍磁盘上的文件就行</strong>。信息没有丢失，只是从上下文移到了文件系统。</p>
+  </div>
+
+  <div class="why-box" style="margin-top:12px;"><div class="q">💡 这个设计的精妙之处</div><div class="a">压缩的是 tool_result 内容，不是 tool_use 请求。所以 Agent 的"行动历史"（我读过哪些文件、执行过哪些命令）完整保留，只是"行动结果"（文件内容、命令输出）被压缩了。这让 Agent 保持对自身行为的记忆，同时释放了存储原始结果的上下文空间。</div></div>
+</section>
+
+<!-- ====== M4 ====== -->
+<section class="section" id="s4">
+  <div class="section-header"><div class="step-num c4">4</div><h2>Layer 1 深度解析：micro_compact 的算法细节和设计考量</h2></div>
+
+  <p style="color:var(--text-secondary); margin-bottom:16px;">
+    micro_compact 是三层中最常执行的（每轮一次），也是设计最精巧的。它做了四个看似简单但每个都有深意的决策。
+  </p>
+
+  <div class="card">
+    <h3>算法完整步骤</h3>
+    <p><strong>步骤① — 收集 tool_result 的位置</strong>：遍历 messages 的每条消息。如果消息 role 是 user 且 content 是列表（意味着它包含 tool_result block），遍历 content 中的每个 block，找到 type=="tool_result" 的，记录 (msg索引, block索引, block对象)。</p>
+    <p style="margin-top:8px;">为什么要遍历两层（消息层 + content 层）？因为一条 user 消息可能包含<strong>多个</strong> tool_result block（如果 LLM 一次调了多个工具）。不能只遍历消息——需要精确到 block 级别。</p>
+
+    <p style="margin-top:12px;"><strong>步骤② — 构建 tool_name_map</strong>：遍历所有 assistant 消息，找到 tool_use block，建立 <code>{tool_use_id: tool_name}</code> 映射。这样在压缩时才知道每个 tool_result 对应哪个工具。</p>
+    <p style="margin-top:8px;">为什么不在步骤①一起做？因为 tool_use_id 和 tool_result 在不同的消息里——一个是 assistant 的响应，一个是后续 user 消息的一部分。需要先建立映射表。</p>
+
+    <p style="margin-top:12px;"><strong>步骤③ — 筛选要压缩的 result</strong>：<code>to_clear = tool_results[:-KEEP_RECENT]</code>（取所有 tool_result 除最后 3 个）。对每个要压缩的 result：检查 content 长度 > 100 字符（太短的不值得压缩），检查 tool_name 不在 PRESERVE_RESULT_TOOLS 中（read_file 的输出保留），检查 content 是字符串类型。</p>
+
+    <p style="margin-top:12px;"><strong>步骤④ — 原地替换</strong>：<code>result["content"] = f"[Previous: used {tool_name}]"</code>。不创建新对象，直接修改原字典。因为 messages 可能非常大。</p>
+  </div>
+
+  <div class="card gold" style="margin-top:14px;">
+    <h3>为什么保留最近 3 个（KEEP_RECENT=3）？</h3>
+    <p>这个数字是经过深思熟虑的，不是随便选的：</p>
+    <p style="margin-top:6px;"><strong>保留 1 个不够</strong>：Agent 经常需要看"上一个操作的结果"和"上上个操作的结果"来理解上下文。比如 Agent 先 <code>ls</code> 找到文件 → 然后 <code>read_file</code> 读内容 → 然后 <code>edit_file</code> 修改。这一步需要同时看到 ls 的输出（知道文件存在）和 read_file 的输出（知道文件内容）。</p>
+    <p style="margin-top:6px;"><strong>保留 5 个太多</strong>：如果保留 5 个，对于读 30 个文件的场景，只有 25 个被压缩。考虑到每个文件约 2,000 token，5 个保留 = 10,000 token 占据，压缩效果打折。</p>
+    <p style="margin-top:6px;"><strong>3 是平衡点</strong>：对于大多数编码任务，最近 3 个工具结果足以让 Agent 理解"当前在做什么"。同时压缩了足够多的旧结果。</p>
+  </div>
+
+  <div class="card sky" style="margin-top:14px;">
+    <h3>为什么 PRESERVE_RESULT_TOOLS = {"read_file"}？</h3>
+    <p>这是一个关键的 tradeoff 决策。假设 Agent 读了 s01_agent_loop.py（2000 token），然后 micro_compact 把它压缩成 <code>[Previous: used read_file]</code>（20 token）。省了 1980 token。但三回合后，Agent 需要引用 s01 的代码——<strong>它不记得了</strong>。</p>
+    <p style="margin-top:8px;">它有两个选择：<br>① 压缩 read_file → 20 token。需要时重读 → 再花 2000 token + 1 次额外 API 调用。<br>② 保留 read_file → 2000 token。不需要重读。</p>
+    <p style="margin-top:8px;">s06 选择了②。<strong>对于参考资料来说，保留的成本（多占 2000 token 上下文）低于重读的成本（额外的 LLM 推理 + API 调用）。</strong>bash 命令输出则相反——这些输出通常信息密度低（"Tests passed. 3 items."），不值得保留全文。</p>
+    <p style="margin-top:8px;">如果你构建自己的 Agent，这个列表值得自定义：如果你的 Agent 经常需要引用之前的 grep 结果，可以把 "grep" 也加入 PRESERVE_RESULT_TOOLS。如果你的 read_file 输出特别大（比如读几千行的文件），也许不该保留。</p>
+  </div>
+
+  <div class="card" style="margin-top:14px;">
+    <h3>原地修改 vs 创建新数组：性能考量</h3>
+    <p>micro_compact 选择<strong>原地修改</strong> messages（修改 result["content"] 的值），而不是创建新的 messages 副本。原因是 messages 数组可能非常庞大——几万甚至十万 token——复制整个数组的内存和时间开销不可忽略。</p>
+    <p style="margin-top:8px;">但原地修改有一个隐藏风险：如果 agent_loop 中的其他代码依赖原始 content（比如保存 transcript），它看到的已经是压缩后的版本。不过 s06 的设计中，transcript 保存发生在 auto_compact 中，而 auto_compact 在 micro_compact 之前执行——所以保存的是完整内容。</p>
+    <p style="margin-top:8px;"><strong>这是 harness 工程的一个重要原则：理解数据流动的顺序。压缩函数的调用时机、transcript 保存的时机、LLM 调用的时机——它们的先后顺序直接影响数据完整性。</strong></p>
+  </div>
+</section>
+
+<!-- ====== M5 ====== -->
+<section class="section" id="s5">
+  <div class="section-header"><div class="step-num c1">5</div><h2>Layer 2 深度解析：auto_compact 的摘要策略和信息保存</h2></div>
+
+  <p style="color:var(--text-secondary); margin-bottom:16px;">
+    micro_compact 能延缓但不能阻止上下文增长。当占位符也堆满了几十条，token 数迟早会突破阈值。这时 auto_compact 出手——它不做修修补补，而是<strong>把整个 messages 替换为一份摘要</strong>。
+  </p>
+
+  <div class="card">
+    <h3>auto_compact 三步详解</h3>
+
+    <h4>第一步：保存完整记录 — 信息不是"丢失"，是"搬家"</h4>
+    <p>将 messages 的完整内容写入 <code>.transcripts/transcript_{timestamp}.jsonl</code>。JSONL 格式（每行一个独立的 JSON 对象）有几个好处：可以用 <code>tail</code> 逐行读取，可以用 <code>jq</code> 查询，可以按行流式处理。时间戳在文件名里，方便按时间查找。</p>
+    <p style="margin-top:6px;"><strong>⚠️ 注意</strong>：s06 的 transcript 保存在 <code>.transcripts/</code> 目录，但没有自动清理机制。在真实使用中，你可能需要定期清理或归档旧的 transcript 文件。</p>
+
+    <h4>第二步：调用 LLM 做摘要 — 精心设计的 prompt</h4>
+    <p>摘要 prompt 问了三个具体问题：</p>
+    <p style="margin-top:6px;"><strong>1. What was accomplished</strong>（完成了什么）——具体的产出。比如"创建了 auth.py，实现了登录逻辑"。不是抽象的"做了一些代码改动"。</p>
+    <p><strong>2. Current state</strong>（当前状态）——任务进行到哪了。比如"Todo #3 in_progress，需要对接 API"。这保证压缩后 Agent 不会"失忆"——它知道自己正在做什么。</p>
+    <p><strong>3. Key decisions made</strong>（关键决策）——做了什么选择以及为什么。比如"选择了 JWT 而非 session 认证，因为需要无状态 API"。这是最容易被压缩丢失但也最重要的上下文——<strong>忘了"为什么这样做"比忘了"做了什么"更致命</strong>。</p>
+    <p style="margin-top:8px;">这三个问题不是随便写的。它们覆盖了 Agent 继续工作所需的<strong>三个最小信息维度</strong>：产出（做了什么）、状态（做到哪了）、决策背景（为什么这样做）。</p>
+
+    <h4>第三步：替换整个 messages</h4>
+    <p><code>messages[:] = [summary_message]</code>。messages 从几万 token 变成一条包含摘要的 user 消息（约 500 token）。Agent 从"记住所有细节"变成"记住关键结论"。这不是完美的——细节确实丢失了。但如果 Agent 需要某个细节，它可以：① 重新读文件（可再生信息）；② 查看 transcript 文件（完整记录可恢复）。</p>
+  </div>
+
+  <div class="card gold" style="margin-top:14px;">
+    <h3>为什么取文本尾部而不是头部？</h3>
+    <p>摘要时传给 LLM 的是 <code>json.dumps(messages)[-80000:]</code>——最后 80,000 字符，而不是开头。这看似小细节，实则反映了对 LLM 行为模式的深刻理解：</p>
+    <p style="margin-top:8px;"><strong>对话的头部</strong>：初始系统提示 + 第一个用户问题 + 早期的工具调用。这些内容的信息密度被 micro_compact 大幅降低——早期 tool_result 已被替换为占位符。传头部给 LLM 做摘要 ≈ 让它读一堆 <code>[Previous: used read_file]</code>。</p>
+    <p style="margin-top:8px;"><strong>对话的尾部</strong>：最近的操作、最新的工具结果、当前的上下文。这些是"Agent 现在在做什么"的最直接依据。传尾部给 LLM = 让它基于最新状态做摘要。</p>
+    <p style="margin-top:8px;"><strong>实际考虑</strong>：80,000 字符 ≈ 20,000 token。对 LLM 来说是一个舒适的输入长度——足够捕捉关键上下文，又不会太贵。</p>
+  </div>
+
+  <div class="card coral" style="margin-top:14px;">
+    <h3>token 估算：为什么用 len(str(messages)) // 4？</h3>
+    <p>s06 没有用精确的 tokenizer 来数 token（那需要加载 tokenizer，增加依赖和启动时间）。它用了最简单的估算：<strong>约 4 个字符 = 1 个 token</strong>。</p>
+    <p style="margin-top:8px;">这个估算有多准？对英文代码和对话来说，4 chars/token 是合理的——Claude 的 tokenizer 大约 3.5-4.5 个英文字符一个 token。对中文来说，一个汉字通常 = 1-2 token，所以这个估算会偏低（实际 token 数可能比估算的高）。</p>
+    <p style="margin-top:8px;"><strong>这是一个工程上的实用主义决策</strong>：宁愿估算偏低（早一点触发压缩），也不要估算偏高（晚了，上下文已经严重超载）。反正 50,000 只是一个阈值，不是硬限制。估算偏低的后果是"多压缩了一次"——成本可忽略。</p>
+  </div>
+</section>
+
+<!-- ====== M6 ====== -->
+<section class="section" id="s6">
+  <div class="section-header"><div class="step-num c2">6</div><h2>Layer 3 & 循环集成：compact 工具 + agent_loop 中三层如何协作</h2></div>
+
+  <div class="card">
+    <h3>compact 工具：Agent 主动要求整理记忆</h3>
+    <p>这是 s06 的范式转变——之前的工具都是"帮 Agent 做事"（读文件、写文件、跑命令），<strong>compact 是第一个"帮 Agent 管理自己"的工具</strong>。Agent 调用它不是为了操作外部世界，而是为了整理自己的内部状态。</p>
+    <p style="margin-top:6px;">compact 在 dispatch map 中的 handler 只是一个 lambda 返回 "Compressing..."——真正的压缩逻辑在 agent_loop 中。因为压缩操作需要修改 messages 数组本身（替换其全部内容），这不是普通工具 handler 能做的——handler 只能返回字符串，不能修改循环状态。</p>
+  </div>
+
+  <div class="card gold" style="margin-top:14px;">
+    <h3>agent_loop 中三层如何编排</h3>
+    <div class="code-block">
+<span class="kw">def</span> <span class="fn">agent_loop</span>(messages):
+    <span class="kw">while</span> <span class="kw">True</span>:
+        <span class="cm"># ====== 进入循环体 ======</span>
+
+        <span class="cm"># ① L1: 每次调用前，清理旧 tool_result</span>
+        <span class="fn">micro_compact</span>(messages)
+
+        <span class="cm"># ② L2: 检查阈值，超了就大扫除</span>
+        <span class="kw">if</span> <span class="fn">estimate_tokens</span>(messages) > THRESHOLD:
+            messages[:] = <span class="fn">auto_compact</span>(messages)   <span class="cm"># 原地替换整个数组</span>
+
+        <span class="cm"># ③ LLM 调用（此时 messages 已被 L1/L2 处理过）</span>
+        response = client.messages.<span class="fn">create</span>(messages=messages, ...)
+        messages.<span class="fn">append</span>({<span class="str">"role"</span>: <span class="str">"assistant"</span>, <span class="str">"content"</span>: response.content})
+
+        <span class="kw">if</span> response.stop_reason != <span class="str">"tool_use"</span>: <span class="kw">return</span>
+
+        <span class="cm"># ④ 执行工具（和之前一样）</span>
+        results = []
+        manual_compact = <span class="kw">False</span>
+        <span class="kw">for</span> block <span class="kw">in</span> response.content:
+            <span class="kw">if</span> block.type == <span class="str">"tool_use"</span>:
+                <span class="kw">if</span> block.name == <span class="str">"compact"</span>:
+                    manual_compact = <span class="kw">True</span>              <span class="cm"># 标记</span>
+                <span class="kw">else</span>:
+                    output = <span class="fn">handler</span>(**block.input)
+                results.<span class="fn">append</span>(tool_result)
+
+        messages.<span class="fn">append</span>({<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: results})
+
+        <span class="cm"># ⑤ L3: compact 工具被调用了 → 压缩 + 退出本次循环</span>
+        <span class="kw">if</span> manual_compact:
+            messages[:] = <span class="fn">auto_compact</span>(messages)
+            <span class="kw">return</span>  <span class="cm"># 退出，让外层 REPL 重新开始</span>
+    </div>
+  </div>
+
+  <div class="card coral" style="margin-top:14px;">
+    <h3>编排顺序的精妙之处</h3>
+    <p><strong>L1 在 LLM 调用之前执行</strong>，让 LLM 看到的是压缩后的 messages（占位符取代旧结果）。<strong>L2 也在 LLM 调用之前</strong>，如果触发，LLM 看到的是摘要后的单条消息。<strong>L3 在 LLM 调用之后、循环末尾执行</strong>，因为 LLM 必须先在本轮中决定调用 compact 工具，然后压缩发生在下一轮开始前。</p>
+    <p style="margin-top:8px;">注意 L2 执行后，messages 只剩一条摘要——但 <strong>agent_loop 不退出</strong>。LLM 继续用这条摘要作为上下文，执行下一轮。这意味着 Agent 可以在一次 agent_loop 调用中经历多次压缩——非常适合"连续多任务"的场景。</p>
+    <p style="margin-top:8px;">而 L3（manual compact）执行后 <strong>退出循环</strong>。这是因为 manual compact 是 Agent 主动说"我需要整理思路"——通常意味着一个阶段性任务已完成，自然应该结束本次循环，让外层 REPL 给用户报告或等下一个指令。</p>
+  </div>
+</section>
+
+<!-- ====== M7 ====== -->
+<section class="section" id="s7">
+  <div class="section-header"><div class="step-num c3">7</div><h2>参数调优 & 记忆模型：压缩策略如何影响 Agent 行为</h2></div>
+
+  <p style="color:var(--text-secondary); margin-bottom:16px;">
+    三层压缩的三个关键参数——<code>KEEP_RECENT</code>、<code>THRESHOLD</code>、<code>PRESERVE_RESULT_TOOLS</code>——决定了 Agent 的"遗忘曲线"。调得太激进，Agent 变成金鱼；调得太保守，上下文被垃圾填满。
+  </p>
+
+  <div class="tradeoff-grid">
+    <div class="tradeoff-box aggressive">
+      <h4>⚠️ 太激进：KEEP_RECENT=1, THRESHOLD=20k</h4>
+      <p><strong>症状</strong>：Agent 频繁"忘记"刚读过的东西，反复重读同一个文件。对话中出现大量重复的 read_file 调用。</p>
+      <p><strong>表现</strong>：Agent 看起来"很笨"——明明刚才读过，又问同样的问题。压缩太频繁导致 Agent 的"工作记忆"过短。</p>
+      <p><strong>修复</strong>：增加 KEEP_RECENT（3→5），提高 THRESHOLD（20k→60k），或把更多工具加入 PRESERVE_RESULT_TOOLS。</p>
+    </div>
+    <div class="tradeoff-box conservative">
+      <h4>⚠️ 太保守：KEEP_RECENT=10, THRESHOLD=120k</h4>
+      <p><strong>症状</strong>：messages 持续增长，API 调用越来越慢、越来越贵。Agent 后期的决策质量因为上下文噪声而下降。</p>
+      <p><strong>表现</strong>：Agent 看起来"很慢"——每次调用要等很久。偶尔在长对话中做出奇怪的决定（因为早期信息占据了太多注意力空间）。</p>
+      <p><strong>修复</strong>：减少 KEEP_RECENT（10→3），降低 THRESHOLD（120k→60k），或把非关键工具从 PRESERVE 中移除。</p>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px;">
+    <h3>Agent 的"记忆模型"：类比人类的三种记忆</h3>
+    <p>s06 的设计可以映射到人类记忆的认知模型上，这有助于理解三个参数如何协作：</p>
+    <p style="margin-top:8px;"><strong>🧠 工作记忆（Working Memory）= KEEP_RECENT 个未压缩的 tool_result</strong><br>就像你正在思考时"脑海里的东西"。容量极小（人类 7±2，Agent 3 个 tool_result），但访问最快。Agent 的"当前注意力"。</p>
+    <p style="margin-top:8px;"><strong>📝 短期记忆（Short-term Memory）= micro_compact 产生的占位符</strong><br>就像你记得"我今天早上读了那篇文章"，但不记得具体内容。占位符保留了"做过什么"但不保留详细结果。需要时可以回溯（重新读文件 / 查看 transcript）。</p>
+    <p style="margin-top:8px;"><strong>📚 长期记忆（Long-term Memory）= auto_compact 的摘要 + transcript 文件</strong><br>就像你的日记——经过总结的关键事件。不保留所有细节，但保留了"发生了什么"的要点。需要细节时可以翻日记（读 transcript 文件）。</p>
+  </div>
+
+  <div class="card gold" style="margin-top:14px;">
+    <h3>调试压缩的实用技巧</h3>
+    <p><strong>① 观察工具调用模式</strong>：如果 Agent 反复读同一个文件，说明压缩太激进——它在重读被压缩掉的内容。增加 KEEP_RECENT 或把该工具的产出去 PRESERVE_RESULT_TOOLS。</p>
+    <p><strong>② 监控 token 增长曲线</strong>：如果 messages 的 token 数在几次调用后直线上升且不回落，说明 L2 的 THRESHOLD 设得太高或根本没触发。检查 estimate_tokens 的计算是否正确。</p>
+    <p><strong>③ 检查摘要质量</strong>：打开 transcript 文件，看 LLM 的摘要是否保留了关键信息。如果摘要丢失了重要决策（"为什么选了方案 A 而不是 B"），考虑改进摘要 prompt。</p>
+    <p><strong>④ 在对话中测试"失忆"程度</strong>：Agent 工作一段时间后，问它一个关于早期操作的问题——"我最早让你改的那个文件叫什么名字？"如果它答不上来，压缩太激进了。</p>
+  </div>
+</section>
+
+<!-- ====== M8 ====== -->
+<section class="section" id="s8">
+  <div class="section-header"><div class="step-num c4">8</div><h2>从 s06 带走的五个核心认识</h2></div>
+
+  <div class="principle-grid" style="grid-template-columns:repeat(3,1fr);">
+    <div class="principle-card"><div class="principle-num">01</div><h4>压缩是生存必需</h4><p>没有压缩的 Agent 是 demo。真实项目中的上下文窗口会在几分钟内被填满。压缩不是优化——是 Agent 从"玩具"走向"工具"的必经关卡。</p></div>
+    <div class="principle-card"><div class="principle-num">02</div><h4>信息分两类对待</h4><p>可再生信息（文件、命令输出）大胆丢——磁盘上还有。不可再生信息（用户意图、决策理由）小心保——丢了就永远没了。压缩策略的优劣取决于"分得多准"。</p></div>
+    <div class="principle-card"><div class="principle-num">03</div><h4>三层各司其职</h4><p>L1 微压缩（每轮）、L2 阈值压缩（按需）、L3 主动压缩（Agent 判断）。不是冗余——是覆盖了三种不同的压缩触发场景。</p></div>
+    <div class="principle-card"><div class="principle-num">04</div><h4>压缩的是结果不是历史</h4><p>tool_use 请求不被压缩，只有 tool_result 内容被替换为占位符。Agent 的行动记忆完整保留——它知道做过什么，只是不记得每个操作的完整输出。</p></div>
+    <div class="principle-card"><div class="principle-num">05</div><h4>摘要 prompt 决定压缩质量</h4><p>auto_compact 的好坏取决于 LLM 摘要的质量。摘要 prompt 的三个问题（完成/状态/决策）覆盖了 Agent 继续工作所需的最小信息集。改进 prompt = 改进 Agent 的长期记忆。</p></div>
+  </div>
+</section>
+
+<!-- ====== M9 ====== -->
+<section class="section" id="s9">
+  <div class="section-header"><div class="step-num c1">9</div><h2>落地案例 & 在你的 Agent 中实现压缩</h2></div>
+
+  <div class="card">
+    <h3>📝 Claude Code：你每天都在经历的三层压缩</h3>
+    <p>你在 Claude Code 中正在进行的长对话就是一个压缩系统的实例。当你看到对话中突然出现一条 <code>[Conversation compressed]</code>——那就是 auto_compact 触发了。Claude Code 的压缩实现比 s06 更复杂（它会智能保留最近 N 条完整消息而非全部替换为摘要），但三层结构完全一致。</p>
+    <p style="margin-top:6px;"><strong>你自己就能观察到压缩的效果</strong>：在一个很长的 Claude Code 会话中，早期讨论的细节会逐渐"模糊"——Claude 记得结论（"我们决定用 JWT"），但可能不记得讨论过程（"你最初提议的是 OAuth"）。这不是 Claude 变笨了——是它的"工作记忆"被后续内容替换了，而"长期记忆"（摘要）只保留了结论。</p>
+  </div>
+
+  <div class="card gold" style="margin-top:14px;">
+    <h3>🛠️ 在你的 Agent 项目中实现压缩的最小可行版本</h3>
+    <p>如果你想在自己搭建的 Agent（比如基于 s05 的代码）中加入压缩，不需要从零写三层：</p>
+    <ol>
+      <li><strong>最小版本</strong>：只在达到 token 阈值时调 LLM 做摘要（就是只有 L2）。~30 行代码。</li>
+      <li><strong>标准版本</strong>：L1（micro_compact）+ L2（auto_compact）。~80 行代码。s06 的水平。</li>
+      <li><strong>完整版本</strong>：L1+L2+L3+transcript 持久化。~120 行代码。s06 的完整实现。</li>
+    </ol>
+    <p style="margin-top:8px;"><strong>起步建议</strong>：先实现 L2（auto_compact），加一个 50k token 阈值。这是投入产出比最高的——10 行代码换来无限会话的能力。L1 是锦上添花，当你发现 Agent 在阈值触发前就开始"遗忘"时再加上。</p>
+  </div>
+
+  <div class="card sky" style="margin-top:14px;">
+    <h3>🏠 智能家居 Agent 的日志压缩</h3>
+    <p>一个管理智能家居的 Agent 每天产生大量传感器数据——温度变化、门锁状态、电量消耗。s06 的三层模式直接映射：</p>
+    <p style="margin-top:6px;"><strong>L1（micro）</strong>：每小时保留温度统计（均值、极值），丢弃原始读数。保留最近 3 小时。<br><strong>L2（auto）</strong>：每天触发一次摘要——"今日总用电 12.3 kWh，比昨天高 5%，空调运行 8 小时"。<br><strong>L3（manual）</strong>：用户问"这个月怎么样？"→ Agent 主动压缩本月数据生成月报。</p>
+    <p style="margin-top:6px;">同样的三层结构，不同的数据。压缩不限于代码 Agent。</p>
+  </div>
+
+  <div class="callout big" style="margin-top:20px;">
+    <strong>s06 是整个课程的转折点。</strong><br>
+    s01-s05 教你给 Agent <strong>加能力</strong>——更多工具、规划、外包、知识。<br>
+    s06 教你给 Agent <strong>加约束</strong>——管理它最稀缺的资源：注意力。<br>
+    能加能力让你成为一个 harness 工程师。<br>
+    能管理注意力让你成为一个<strong>好</strong>的 harness 工程师。
+  </div>
+</section>
+
+<section class="next-section">
+  <p style="color:var(--text-muted);margin-bottom:14px;font-size:14px;">
+    s06 让 Agent 有了管理上下文的能力，但任务系统仍然很浅。<br>
+    <strong>s07：怎么构建一个持久化到磁盘、带依赖关系的任务图？</strong>
+  </p>
+  <a href="s07-task-system.html" class="next-arrow">s07: Task System →</a>
+</section>
+
+</div></div>
+
+<script>
+(function(){
+  const navLinks=document.querySelectorAll('.sidebar-nav a[href^="#"]');
+  const sections=[];
+  navLinks.forEach(a=>{const el=document.getElementById(a.getAttribute('href').substring(1));if(el)sections.push({el,a})});
+  function update(){let c=sections[0];for(const s of sections){if(s.el.getBoundingClientRect().top<=120)c=s}navLinks.forEach(a=>a.classList.remove('active'));if(c){c.a.classList.add('active');c.a.scrollIntoView({block:"nearest",behavior:"smooth"})}}
+  window.addEventListener('scroll',update,{passive:true});update();
+  document.querySelectorAll('.sidebar a').forEach(a=>a.addEventListener('click',()=>document.getElementById('sidebar').classList.remove('open')));
+})();
+</script>
+</body>
+</html>

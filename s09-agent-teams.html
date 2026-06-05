@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>s09: Agent Teams — Learn Claude Code</title>
+<style>
+:root{--teal:#2BA8A2;--teal-light:#3CC4BD;--teal-dark:#1E8C86;--teal-bg:#E8F6F5;--gold:#FFD23F;--gold-dark:#E6B800;--coral:#EF6C4A;--coral-dark:#D45233;--cream:#FFF8E7;--sky:#5DADE2;--surface:#EFF8F7;--white:#FFFFFF;--success:#27AE60;--error:#E74C3C;--text:#1a1a2e;--text-secondary:#555;--text-muted:#888;--shadow-teal:0 4px 20px rgba(43,168,162,0.30);--shadow-gold:0 4px 20px rgba(255,210,63,0.40);--shadow-card:0 4px 20px rgba(43,168,162,0.10);--radius-sm:8px;--radius-md:16px;--radius-lg:24px;--radius-round:999px;--nav-width:210px}
+*{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--surface);color:var(--text);line-height:1.8}
+.sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--nav-width);background:var(--white);border-right:2px dashed var(--teal-light);padding:20px 0;z-index:100;overflow-y:auto;box-shadow:2px 0 20px rgba(0,0,0,0.04)}
+.sidebar-header{padding:0 18px 14px;border-bottom:2px dashed var(--teal-light);margin-bottom:12px}
+.sidebar-header .logo{font-weight:800;font-size:14px;color:var(--teal-dark);letter-spacing:1px;display:flex;align-items:center;gap:6px}
+.sidebar-header .badge{display:inline-block;margin-top:6px;background:var(--gold);color:var(--teal-dark);font-weight:800;font-size:10px;padding:2px 10px;border-radius:var(--radius-round);letter-spacing:2px}
+.sidebar-nav{list-style:none;padding:0 10px}.sidebar-nav li{margin-bottom:2px}
+.sidebar-nav a{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:var(--radius-sm);font-size:12px;font-weight:600;color:var(--text-secondary);text-decoration:none;transition:all 0.2s ease}
+.sidebar-nav a:hover{background:var(--teal-bg);color:var(--teal-dark)}.sidebar-nav a.active{background:var(--teal);color:white;box-shadow:var(--shadow-teal)}
+.sidebar-nav .nav-num{width:18px;height:18px;border-radius:50%;background:var(--teal-bg);color:var(--teal-dark);font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sidebar-nav a.active .nav-num{background:rgba(255,255,255,0.25);color:white}
+.sidebar-back{display:flex;align-items:center;gap:6px;padding:6px 10px;margin:0 10px 4px;font-size:11px;font-weight:600;color:var(--text-muted);text-decoration:none;border-radius:var(--radius-md);transition:all 0.2s ease}
+.sidebar-back:hover{background:var(--teal-bg);color:var(--teal-dark)}.sidebar-back .home-dot{width:22px;height:22px;border-radius:var(--radius-sm);background:var(--teal-bg);display:flex;align-items:center;justify-content:center;font-size:12px;transition:all 0.25s ease}
+.sidebar-back:hover .home-dot{background:var(--teal);transform:scale(1.1)}.sidebar-home-bottom{margin-top:8px!important;padding-top:10px!important;border-top:2px dashed var(--teal-light)}
+.main{margin-left:var(--nav-width);padding:48px 40px 80px;display:flex;justify-content:center}.main-inner{max-width:780px;width:100%}
+.hero{text-align:center;padding:32px 0 44px}.hero-badge{display:inline-block;background:var(--teal-bg);color:var(--teal-dark);font-weight:800;font-size:13px;padding:5px 18px;border-radius:var(--radius-round);letter-spacing:3px;margin-bottom:20px;border:2px dashed var(--teal)}
+.hero h1{font-size:48px;font-weight:800;color:var(--teal-dark);margin-bottom:12px}.hero h1 .accent{color:var(--coral)}
+.hero-motto{font-size:16px;color:var(--teal);font-weight:700;margin-bottom:8px}.hero-sub{font-size:15px;color:var(--text-secondary);max-width:580px;margin:0 auto}
+.section{margin-top:52px;scroll-margin-top:24px}.section-header{display:flex;align-items:center;gap:10px;margin-bottom:24px;padding-bottom:14px;border-bottom:3px dashed var(--teal-light)}
+.section-header .step-num{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;color:white;box-shadow:var(--shadow-teal);flex-shrink:0}.c1{background:var(--teal)}.c2{background:var(--gold-dark)}.c3{background:var(--coral)}.c4{background:var(--sky)}
+.section-header h2{font-size:22px;font-weight:800;color:var(--teal-dark)}
+.card{background:var(--white);border-radius:var(--radius-lg);padding:22px 26px;margin-bottom:16px;box-shadow:var(--shadow-card);border-left:5px solid var(--teal)}.card.gold{border-left-color:var(--gold)}.card.coral{border-left-color:var(--coral)}.card.sky{border-left-color:var(--sky)}
+.card h3{font-size:17px;font-weight:800;color:var(--teal-dark);margin-bottom:8px}.card h4{font-size:15px;font-weight:700;color:var(--teal-dark);margin:12px 0 6px}
+.card p{font-size:14px;color:var(--text-secondary);margin-bottom:6px}.card p:last-child{margin-bottom:0}
+.card code{background:var(--teal-bg);color:var(--teal-dark);padding:1px 6px;border-radius:3px;font-size:12px;font-weight:600;font-family:"SF Mono","Fira Code",monospace}
+.card ul,.card ol{padding-left:20px;margin:8px 0}.card li{font-size:14px;color:var(--text-secondary);margin-bottom:4px}
+.callout{background:var(--cream);border:2px dashed var(--gold);border-radius:var(--radius-md);padding:14px 18px;margin:14px 0;font-size:14px}.callout strong{color:var(--coral)}.callout.big{font-size:16px;padding:20px 24px;text-align:center}
+.code-dual{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}@media(max-width:640px){.code-dual{grid-template-columns:1fr}}
+.code-block{background:#1a1a2e;color:#d4d4d4;border-radius:var(--radius-md);padding:14px 18px;margin-top:6px;overflow-x:auto;font-family:"SF Mono","Fira Code",monospace;font-size:12px;line-height:1.8}
+.code-block .kw{color:#c792ea}.code-block .fn{color:#82aaff}.code-block .str{color:#c3e88d}.code-block .cm{color:#546e7a;font-style:italic}.code-block .hl{color:#ffd23f}.code-block .num{color:#f78c6c}
+.code-dual .col-label{font-family:-apple-system,sans-serif;font-size:11px;font-weight:800;letter-spacing:2px;padding:3px 10px;border-radius:var(--radius-round);display:inline-block;margin-bottom:6px}
+.code-dual .cn .col-label{background:var(--teal-bg);color:var(--teal-dark)}.code-dual .en .col-label{background:#f0f0f0;color:#555}
+.why-box{background:var(--teal-bg);border-radius:var(--radius-md);padding:12px 16px;margin-top:8px}.why-box .q{font-weight:800;font-size:13px;color:var(--teal-dark);margin-bottom:4px}.why-box .a{font-size:13px;color:var(--text-secondary)}
+.team-diagram{display:grid;grid-template-columns:auto auto auto;gap:8px;align-items:center;justify-content:center;margin:16px 0;font-family:"SF Mono","Fira Code",monospace;font-size:13px}
+.team-diagram .agent-box{background:var(--white);border-radius:var(--radius-md);padding:12px 16px;box-shadow:var(--shadow-sm);text-align:center}
+.team-diagram .agent-box.lead{border:2px solid var(--teal)}.team-diagram .agent-box.member{border:2px dashed var(--coral)}
+.team-diagram .arrow{color:var(--teal);font-weight:800;font-size:18px}
+.principle-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:20px}@media(max-width:640px){.principle-grid{grid-template-columns:1fr}}
+.principle-card{background:var(--white);border-radius:var(--radius-lg);padding:22px 18px;text-align:center;box-shadow:var(--shadow-card)}.principle-num{font-size:34px;font-weight:800;margin-bottom:6px}.principle-card:nth-child(1) .principle-num{color:var(--teal)}.principle-card:nth-child(2) .principle-num{color:var(--gold-dark)}.principle-card:nth-child(3) .principle-num{color:var(--coral)}.principle-card h4{font-size:14px;font-weight:800;margin-bottom:6px}.principle-card p{font-size:13px;color:var(--text-secondary);line-height:1.65}
+.compare-box{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}@media(max-width:640px){.compare-box{grid-template-columns:1fr}}
+.compare-item{background:var(--white);border-radius:var(--radius-lg);padding:20px;box-shadow:var(--shadow-card)}.compare-item.old{border-top:4px solid var(--coral)}.compare-item.new{border-top:4px solid var(--success)}
+.compare-item h4{font-size:14px;font-weight:800;margin-bottom:8px}.compare-item p{font-size:13px;color:var(--text-secondary);margin-bottom:6px}
+.next-section{text-align:center;padding:40px 0 16px;margin-top:44px;border-top:2px dashed var(--teal-light)}
+.next-arrow{display:inline-block;background:var(--gold);color:var(--teal-dark);font-weight:800;padding:11px 28px;border-radius:var(--radius-round);font-size:14px;box-shadow:var(--shadow-gold);text-decoration:none;transition:transform 0.2s ease;letter-spacing:1px}.next-arrow:hover{transform:scale(1.05)}
+.mobile-nav-toggle{display:none;position:fixed;top:12px;left:12px;z-index:200;width:40px;height:40px;border-radius:50%;background:var(--teal);color:white;border:none;font-size:18px;cursor:pointer;box-shadow:var(--shadow-teal)}
+@media(max-width:768px){.sidebar{transform:translateX(-100%);transition:transform 0.3s ease;width:240px}.sidebar.open{transform:translateX(0)}.main{margin-left:0;padding:56px 18px 64px}.mobile-nav-toggle{display:flex;align-items:center;justify-content:center}.hero h1{font-size:34px}}
+</style>
+</head>
+<body>
+
+<button class="mobile-nav-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header"><div class="logo">⚡ Learn Claude Code</div><div class="badge">s09</div></div>
+  <a href="s08-background-tasks.html" class="sidebar-back">← s08: Background Tasks</a>
+  <ul class="sidebar-nav">
+    <li><a href="#s1"><span class="nav-num">1</span>s04子Agent的局限</a></li>
+    <li><a href="#s2"><span class="nav-num">2</span>解决方案：持久队友</a></li>
+    <li><a href="#s3"><span class="nav-num">3</span>案例：三人团队</a></li>
+    <li><a href="#s4"><span class="nav-num">4</span>TeammateManager</a></li>
+    <li><a href="#s5"><span class="nav-num">5</span>MessageBus 邮箱</a></li>
+    <li><a href="#s6"><span class="nav-num">6</span>队友的Agent Loop</a></li>
+    <li><a href="#s7"><span class="nav-num">7</span>Lead的工具 + diff</a></li>
+    <li><a href="#s8"><span class="nav-num">8</span>核心认识</a></li>
+    <li><a href="#s9"><span class="nav-num">9</span>落地案例</a></li>
+  </ul>
+  <a href="index.html" class="sidebar-back sidebar-home-bottom"><span class="home-dot">🏠</span>课程首页</a>
+</aside>
+
+<div class="main"><div class="main-inner">
+
+<header class="hero">
+  <div class="hero-badge">HARNESS 109</div>
+  <h1>Agent <span class="accent">Teams</span></h1>
+  <div class="hero-motto">"任务太大一个人干不完，要能分给队友"</div>
+  <p class="hero-sub">s04 的子 Agent 是临时工——干完活就消失了。<br>s09 的队友是正式员工——有名字、有身份、有收件箱，干完活 standby，随时待命。</p>
+</header>
+
+<!-- ====== M1 ====== -->
+<section class="section" id="s1">
+  <div class="section-header"><div class="step-num c1">1</div><h2>s04 的子 Agent 是一次性的——为什么不够？</h2></div>
+
+  <p style="color:var(--text-secondary); margin-bottom:16px;">
+    回顾 s04：父 Agent 调 <code>task(prompt="...")</code> → 子 Agent 启动 → 干活 → 返回摘要 → <strong>销毁</strong>。子 Agent 的整个 messages 上下文在函数返回后被丢弃。下一次再派子 Agent，又从零开始。
+  </p>
+
+  <div class="compare-box">
+    <div class="compare-item old"><h4>s04 子 Agent（临时工）</h4>
+      <p>🔹 每次调用都是新的（messages=[]）</p><p>🔹 没有名字，没有身份</p><p>🔹 做完一个任务就销毁</p><p>🔹 不能接收后续消息</p><p>🔹 不能跟其他 Agent 通信</p>
+    </div>
+    <div class="compare-item new"><h4>s09 队友（正式员工）</h4>
+      <p>🔹 持久存在，状态在 config.json 里</p><p>🔹 有名字（"alice"）、角色（"coder"）</p><p>🔹 做完任务变 idle，随时再派活</p><p>🔹 有收件箱，能接收别人发来的消息</p><p>🔹 能给其他队友发消息</p>
+    </div>
+  </div>
+
+  <div class="card coral" style="margin-top:14px;">
+    <h3>真实场景：一个"临时工"搞不定的情况</h3>
+    <p>Lead Agent 说："Alice 你负责写前端组件，Bob 你负责写后端 API。Alice 写完组件后通知 Bob 接口格式。Bob 确认格式没问题后告诉 Alice。两个都完成后我来联调。"</p>
+    <p style="margin-top:6px;">这需要什么？① Alice 和 Bob 都<strong>持久存活</strong>（不能做完一件事就消失）；② 他们之间能<strong>互相发消息</strong>（不是只能跟 Lead 通信）；③ 他们有<strong>收件箱</strong>（能接收和读取别人发来的消息）。</p>
+    <p style="margin-top:6px;">s04 的子 Agent 一个都做不到。s09 的队友三个都能做到。</p>
+  </div>
+</section>
+
+<!-- ====== M2 ====== -->
+<section class="section" id="s2">
+  <div class="section-header"><div class="step-num c2">2</div><h2>解决方案：有名字的 Agent + 文件邮箱</h2></div>
+
+  <p style="color:var(--text-secondary); margin-bottom:12px;">
+    s09 的核心就两个东西：① 一个有名字、有身份、持久存活的<strong>Agent 线程</strong>；② 一个基于文件的<strong>消息邮箱</strong>。
+  </p>
+
+  <div class="team-diagram">
+    <div class="agent-box lead">👔 Lead<br>总指挥<br>status: working</div>
+    <div class="arrow">spawn→</div>
+    <div class="agent-box member">👩‍💻 Alice<br>coder<br>status: idle</div>
+    <div></div><div class="arrow">spawn→</div>
+    <div class="agent-box member">🧑‍🔧 Bob<br>tester<br>status: working</div>
+  </div>
+
+  <div class="card" style="margin-top:16px;">
+    <h3>文件结构：所有信息在 .team/ 目录下</h3>
+    <div class="code-block">
+<span class="cm">.team/                        ← 团队信息根目录</span>
+├── <span class="hl">config.json</span>                <span class="cm">← 团队名册：谁在团队里、什么角色、什么状态</span>
+└── inbox/
+    ├── <span class="hl">lead.jsonl</span>               <span class="cm">← Lead 的收件箱（别人发给 Lead 的消息）</span>
+    ├── <span class="hl">alice.jsonl</span>              <span class="cm">← Alice 的收件箱</span>
+    └── <span class="hl">bob.jsonl</span>                <span class="cm">← Bob 的收件箱</span>
+    </div>
+    <p style="margin-top:8px;"><strong>config.json 长这样：</strong></p>
+    <div class="code-block">
+{
+  <span class="str">"team_name"</span>: <span class="str">"default"</span>,
+  <span class="str">"members"</span>: [
+    {<span class="str">"name"</span>: <span class="str">"alice"</span>, <span class="str">"role"</span>: <span class="str">"coder"</span>, <span class="str">"status"</span>: <span class="str">"idle"</span>},
+    {<span class="str">"name"</span>: <span class="str">"bob"</span>, <span class="str">"role"</span>: <span class="str">"tester"</span>, <span class="str">"status"</span>: <span class="str">"working"</span>}
+  ]
+}
+    </div>
+    <p style="margin-top:6px;">status 的变化：<strong>idle</strong>（空闲中，等任务）→ <strong>working</strong>（正在干活）→ <strong>idle</strong>（干完了，再等）→ ... 可以反复循环。和 s04 的"一次用完就丢"完全不同。</p>
+  </div>
+
+  <div class="card sky" style="margin-top:14px;">
+    <h3>🔬 深度对比：什么时候用 Subagent，什么时候用 Teammate？</h3>
+    <p>这是新手最常问的问题——"我已经有 s04 的子 Agent 了，为什么还需要 s09 的队友？"答案取决于<strong>任务的特性</strong>：</p>
+    <table style="width:100%;border-collapse:collapse;font-size:13px;margin-top:10px;">
+      <tr style="background:var(--teal-bg);"><td style="padding:10px;font-weight:800;">特征</td><td style="padding:10px;font-weight:800;">用 Subagent (s04)</td><td style="padding:10px;font-weight:800;">用 Teammate (s09)</td></tr>
+      <tr style="border-bottom:1px solid #eee;"><td style="padding:10px;">任务独立性</td><td style="padding:10px;">完全独立，不需要中途通信</td><td style="padding:10px;">需要和其他Agent沟通协商</td></tr>
+      <tr style="border-bottom:1px solid #eee;"><td style="padding:10px;">时间跨度</td><td style="padding:10px;">一次性，几分钟内完成</td><td style="padding:10px;">跨多轮对话，可能持续数小时</td></tr>
+      <tr style="border-bottom:1px solid #eee;"><td style="padding:10px;">状态持久</td><td style="padding:10px;">不需要，做完就忘</td><td style="padding:10px;">需要记住自己的进度</td></tr>
+      <tr style="border-bottom:1px solid #eee;"><td style="padding:10px;">可重用性</td><td style="padding:10px;">每次新任务都从空白开始</td><td style="padding:10px;">同一Agent做同类任务，积累经验</td></tr>
+      <tr><td style="padding:10px;">协作复杂度</td><td style="padding:10px;">单向：接收任务→返回结果</td><td style="padding:10px;">多向：A↔B, B↔C, Lead↔All</td></tr>
+    </table>
+    <p style="margin-top:10px;"><strong>简单判断法</strong>：问自己"这个 Agent 需要和别人说话吗？"如果不需要 → subagent。如果需要（问问题、确认格式、协商方案）→ teammate。</p>
+    <p style="margin-top:6px;"><strong>真实场景映射</strong>："帮我搜一下这个项目用什么测试框架" → subagent（读 5 个文件，返回一个词"pytest"）。"你负责写前端，Bob 写后端，写完你们互相确认接口格式" → teammate（需要双向通信）。</p>
+  </div>
+
+  <div class="card" style="margin-top:14px;">
+    <h3>🏗️ Agent 团队的三种经典架构模式</h3>
+    <p>s09 实现的是最简单的"Lead + Workers"模式。但在真实世界中，多 Agent 系统有三种主流架构：</p>
+
+    <h4>模式一：Hierarchical（层级制）—— s09 采用</h4>
+    <p>一个 Lead Agent 分配任务，多个 Worker Agent 执行。Lead 做决策，Worker 做执行。优点：简单、可控。缺点：Lead 是单点瓶颈。适用：任务边界清晰、Worker 之间不需要深层次协作。</p>
+
+    <h4>模式二：Peer-to-Peer（对等制）</h4>
+    <p>没有 Lead。所有 Agent 平等，自发协商分工。例如：Agent A 看到任务池里有"写前端"，Agent B 看到"写后端"，各自认领。完成后互相发消息确认接口对齐。优点：无单点瓶颈，适合大规模。缺点：需要更复杂的协商协议（s10-s11 会涉及）。</p>
+
+    <h4>模式三：Blackboard（黑板制）</h4>
+    <p>所有 Agent 共享一块"黑板"（s07 的 .tasks/ 目录就是黑板）。Agent 不看别人在哪，只看黑板上的任务和状态。谁空闲就 claim 一个 ready 任务。完成就标记+解锁下游。优点：Agent 之间完全解耦。缺点：不适合需要实时对话的场景。</p>
+
+    <p style="margin-top:10px;"><strong>s09 是模式一</strong>（Lead 分配）。<strong>s10-s11 会向模式二和三演进</strong>（peer-to-peer 协商 + 黑板任务池自动领取）。</p>
+  </div>
+</section>
+
+<!-- ====== M3 ====== -->
+<section class="section" id="s3">
+  <div class="section-header"><div class="step-num c3">3</div><h2>案例：一个三人团队怎么协作？</h2></div>
+
+  <p style="color:var(--text-secondary); margin-bottom:12px;">Lead 接到任务"开发一个登录页面"——它派出 Alice（写前端）和 Bob（写后端），自己协调全局。</p>
+
+  <div class="card">
+    <h3>完整协作流程</h3>
+    <p><strong>① Lead 派队友</strong>：<code>spawn_teammate("alice", "coder", "写登录页面的前端组件")</code> → Alice 的线程启动。同样派 Bob 写后端 API。</p>
+    <p style="margin-top:8px;"><strong>② Alice 工作</strong>：Alice 在自己的 agent loop 里读写文件、执行命令，和单 Agent 一样。但多了两个工具：<code>send_message</code>（给别人发消息）和 <code>read_inbox</code>（看有没有人找我）。</p>
+    <p style="margin-top:8px;"><strong>③ Alice 遇到问题</strong>：前端写完，但不确定后端接口格式。Alice 调 <code>send_message(to="bob", content="你的 API 返回什么字段？我需要知道")</code>。</p>
+    <p style="margin-top:8px;"><strong>④ Bob 收到</strong>：Bob 在自己的 agent loop 里，下一轮调 LLM 前，<code>read_inbox("bob")</code> 返回了 Alice 的消息。Bob 看到后调 <code>send_message(to="alice", content="字段是 {username, token, expires_at}")</code>。</p>
+    <p style="margin-top:8px;"><strong>⑤ Alice 继续</strong>：收到 Bob 的回复，更新前端代码。</p>
+    <p style="margin-top:8px;"><strong>⑥ Lead 检查</strong>：Lead 在合适的时候检查各位的进度——看 config.json 里的 status，或直接发消息问。</p>
+  </div>
+
+  <div class="callout" style="margin-top:14px;">
+    <strong>对比 s04 的关键差异：</strong>s04 的子 Agent 之间<strong>不能互相通信</strong>。子 Agent 只能单向接收任务，单向返回摘要。s09 的队友之间是双向通信——A 可以给 B 发，B 可以回复 A。<strong>这是一个完整的通信网络，不是一对一的委派关系。</strong>
+  </div>
+</section>
+
+<!-- ====== M4 ====== -->
+<section class="section" id="s4">
+  <div class="section-header"><div class="step-num c4">4</div><h2>TeammateManager：团队名册 + 线程管理</h2></div>
+
+  <div class="card">
+    <h3>spawn()：创建队友并在线程中启动 agent loop</h3>
+    <div class="code-dual">
+      <div class="cn"><div class="col-label">📝 中文注释版</div><div class="code-block">
+<span class="kw">def</span> <span class="fn">spawn</span>(self, name, role, prompt):
+    <span class="cm"># 检查是否已存在：如果已在工作，拒绝重复 spawn</span>
+    member = self.<span class="fn">_find_member</span>(name)
+    <span class="kw">if</span> member <span class="kw">and</span> member[<span class="str">"status"</span>] <span class="kw">not</span> <span class="kw">in</span> (<span class="str">"idle"</span>, <span class="str">"shutdown"</span>):
+        <span class="kw">return</span> <span class="kw">f</span><span class="str">"错误：{name} 正在工作"</span>
+
+    <span class="cm"># 记录到 config.json</span>
+    member = {<span class="str">"name"</span>: name, <span class="str">"role"</span>: role, <span class="str">"status"</span>: <span class="str">"working"</span>}
+    self.config[<span class="str">"members"</span>].<span class="fn">append</span>(member)
+    self.<span class="fn">_save_config</span>()                       <span class="cm"># 持久化</span>
+
+    <span class="cm"># 创建守护线程，跑 _teammate_loop</span>
+    thread = threading.<span class="fn">Thread</span>(target=self._teammate_loop, args=(name, role, prompt), daemon=<span class="kw">True</span>)
+    thread.<span class="fn">start</span>()                            <span class="cm"># 和 s08 的 background_run 一样的模式</span>
+    <span class="kw">return</span> <span class="kw">f</span><span class="str">"已派出队友 {name} ({role})"</span>
+      </div></div>
+      <div class="en"><div class="col-label">💻 英文代码原版</div><div class="code-block">
+<span class="kw">def</span> <span class="fn">spawn</span>(self, name, role, prompt):
+    member = self.<span class="fn">_find_member</span>(name)
+    <span class="kw">if</span> member:
+        <span class="kw">if</span> member[<span class="str">"status"</span>] <span class="kw">not</span> <span class="kw">in</span> (<span class="str">"idle"</span>, <span class="str">"shutdown"</span>):
+            <span class="kw">return</span> <span class="kw">f</span><span class="str">"Error: '{name}' is {member['status']}"</span>
+        member[<span class="str">"status"</span>] = <span class="str">"working"</span>
+    <span class="kw">else</span>:
+        member = {<span class="str">"name"</span>: name, <span class="str">"role"</span>: role, <span class="str">"status"</span>: <span class="str">"working"</span>}
+        self.config[<span class="str">"members"</span>].<span class="fn">append</span>(member)
+    self.<span class="fn">_save_config</span>()
+    thread = threading.<span class="fn">Thread</span>(target=self._teammate_loop, args=(name, role, prompt), daemon=<span class="kw">True</span>)
+    self.threads[name] = thread
+    thread.<span class="fn">start</span>()
+    <span class="kw">return</span> <span class="kw">f</span><span class="str">"Spawned '{name}' (role: {role})"</span>
+      </div></div>
+    </div>
+    <p style="margin-top:6px;"><strong>关键设计</strong>：如果 Alice 已经在 working 状态，再次 spawn("alice", ...) 会报错——不能同时让一个人做两件事。<strong>但</strong>如果 Alice 是 idle（干完活了），再次 spawn 就可以——这相当于给空闲队友派新任务。和 s04 的"每次创建新子 Agent"不同，s09 的队友是<strong>可重用的</strong>。</p>
+  </div>
+</section>
+
+<!-- ====== M5 ====== -->
+<section class="section" id="s5">
+  <div class="section-header"><div class="step-num c1">5</div><h2>MessageBus：地球上最简单的消息系统</h2></div>
+
+  <p style="color:var(--text-secondary); margin-bottom:12px;">
+    MessageBus 可能是你见过的最极简的消息中间件——<strong>没有队列服务，没有 WebSocket，没有数据库。就是文件夹里的 .jsonl 文本文件。</strong>
+  </p>
+
+  <div class="card">
+    <h3>send()：往收件人文件末尾追加一行 JSON</h3>
+    <div class="code-dual">
+      <div class="cn"><div class="col-label">📝 中文注释版</div><div class="code-block">
+<span class="kw">def</span> <span class="fn">send</span>(self, sender, to, content, msg_type=<span class="str">"message"</span>):
+    msg = {
+        <span class="str">"type"</span>: msg_type,               <span class="cm"># 消息类型（message/broadcast/shutdown...）</span>
+        <span class="str">"from"</span>: sender,                <span class="cm"># 谁发的</span>
+        <span class="str">"content"</span>: content,            <span class="cm"># 消息正文</span>
+        <span class="str">"timestamp"</span>: time.<span class="fn">time</span>(),     <span class="cm"># 发信时间戳</span>
+    }
+    <span class="cm"># 打开收件人的 .jsonl 文件，追加一行</span>
+    <span class="kw">with</span> <span class="fn">open</span>(self.dir / <span class="kw">f</span><span class="str">"{to}.jsonl"</span>, <span class="str">"a"</span>) <span class="kw">as</span> f:
+        f.<span class="fn">write</span>(json.<span class="fn">dumps</span>(msg) + <span class="str">"\n"</span>)
+      </div></div>
+      <div class="en"><div class="col-label">💻 英文代码原版</div><div class="code-block">
+<span class="kw">def</span> <span class="fn">send</span>(self, sender, to, content, msg_type=<span class="str">"message"</span>):
+    msg = {
+        <span class="str">"type"</span>: msg_type,
+        <span class="str">"from"</span>: sender,
+        <span class="str">"content"</span>: content,
+        <span class="str">"timestamp"</span>: time.<span class="fn">time</span>(),
+    }
+    inbox_path = self.dir / <span class="kw">f</span><span class="str">"{to}.jsonl"</span>
+    <span class="kw">with</span> <span class="fn">open</span>(inbox_path, <span class="str">"a"</span>) <span class="kw">as</span> f:
+        f.<span class="fn">write</span>(json.<span class="fn">dumps</span>(msg) + <span class="str">"\n"</span>)
+      </div></div>
+    </div>
+    <p><strong>追加模式（"a"）</strong>：文件不存在就创建。存在就追加到末尾。不读旧内容，不改旧内容。<strong>O(1) 的写操作。</strong></p>
+  </div>
+
+  <div class="card gold" style="margin-top:14px;">
+    <h3>read_inbox()：读全部消息，读完就清空</h3>
+    <div class="code-dual">
+      <div class="cn"><div class="col-label">📝 中文注释版</div><div class="code-block">
+<span class="kw">def</span> <span class="fn">read_inbox</span>(self, name):
+    path = self.dir / <span class="kw">f</span><span class="str">"{name}.jsonl"</span>
+    <span class="kw">if</span> <span class="kw">not</span> path.<span class="fn">exists</span>():
+        <span class="kw">return</span> []                        <span class="cm"># 没有收件箱 → 没有消息</span>
+    <span class="cm"># 逐行读取：每行是一个 JSON 对象</span>
+    messages = [json.<span class="fn">loads</span>(line) <span class="kw">for</span> line <span class="kw">in</span> path.<span class="fn">read_text</span>().<span class="fn">splitlines</span>() <span class="kw">if</span> line]
+    path.<span class="fn">write_text</span>(<span class="str">""</span>)                 <span class="cm"># ⭐ 读完就清空（drain）</span>
+    <span class="kw">return</span> messages
+      </div></div>
+      <div class="en"><div class="col-label">💻 英文代码原版</div><div class="code-block">
+<span class="kw">def</span> <span class="fn">read_inbox</span>(self, name):
+    inbox_path = self.dir / <span class="kw">f</span><span class="str">"{name}.jsonl"</span>
+    <span class="kw">if</span> <span class="kw">not</span> inbox_path.<span class="fn">exists</span>():
+        <span class="kw">return</span> []
+    messages = [json.<span class="fn">loads</span>(line) <span class="kw">for</span> line <span class="kw">in</span> inbox_path.<span class="fn">read_text</span>().<span class="fn">strip</span>().<span class="fn">splitlines</span>() <span class="kw">if</span> line]
+    inbox_path.<span class="fn">write_text</span>(<span class="str">""</span>)
+    <span class="kw">return</span> messages
+      </div></div>
+    </div>
+    <p style="margin-top:6px;"><strong>"读完就清空"（drain-on-read）</strong>：这个设计选择有两个含义——</p>
+    <p>✅ 好：Agent 不会重复处理同一条消息。每次读到的都是<strong>新</strong>消息。</p>
+    <p>❌ 代价：如果 Agent 读了但中途崩溃了，消息就丢了（不可恢复）。s10 会讨论更稳健的协议。</p>
+  </div>
+
+  <div class="card sky" style="margin-top:14px;">
+    <h3>broadcast()：群发消息</h3>
+    <p>给团队中除自己外的<strong>所有人</strong>发一条相同消息。底层就是循环调用 send()——给每个人的 .jsonl 文件追加一行。</p>
+    <p style="margin-top:6px;">使用场景：Lead 说"大家都停下手头工作，看一下这个紧急 bug"——一条 broadcast 就够了。</p>
+  </div>
+
+  <div class="card" style="margin-top:14px;">
+    <h3>🔬 为什么选择 JSONL 格式？</h3>
+    <p>JSONL（JSON Lines）是 s09 邮箱系统的核心设计选择。每个消息是文件中的一行独立 JSON——不需要解析整个文件，不需要维护索引。理解为什么选它，就理解了简单系统设计的精髓：</p>
+    <p style="margin-top:8px;"><strong>对比其他方案：</strong></p>
+    <p>❌ <strong>一个大 JSON 数组</strong>：要读新消息得解析整个数组（越来越慢）。要写新消息得重写整个数组（对几百条消息来说很慢）。</p>
+    <p>❌ <strong>SQLite 数据库</strong>：功能强大但增加依赖。需要 schema、需要连接管理、多线程访问更容易出错。</p>
+    <p>✅ <strong>JSONL 文件</strong>：追加一行 = 一次文件写入（O(1)）。读全部 = 逐行解析（和消息数量线性相关，但十几条消息只要几毫秒）。清空 = 写空字符串。零依赖，人类可读。</p>
+    <p style="margin-top:8px;"><strong>JSONL 的真实应用</strong>：Docker 的容器日志、nginx 的访问日志、机器学习的数据集——都用类似的行分隔格式。s09 的邮箱系统是这种成熟模式的最简实现。</p>
+  </div>
+
+  <div class="card gold" style="margin-top:14px;">
+    <h3>📬 Agent 团队的四种通信模式</h3>
+    <p>s09 的消息系统支持了四种不同的通信模式——从最简单的到最复杂的：</p>
+    <p style="margin-top:8px;"><strong>① 直接消息（Direct Message）</strong>：A → B。一条 send_message，一个收件人。适用于：Alice 问 Bob 一个具体问题。</p>
+    <p style="margin-top:6px;"><strong>② 广播（Broadcast）</strong>：A → 所有人。一条 broadcast，全体收到。适用于：Lead 宣布重要信息、紧急通知。</p>
+    <p style="margin-top:6px;"><strong>③ 发布-订阅（Pub-Sub）</strong>：Agent 关注自己关心的消息。s09 没有显式的 topic 订阅，但你可以通过消息类型（message/broadcast/shutdown_request）来区分信息流——每个 Agent 只处理与自己相关的类型。</p>
+    <p style="margin-top:6px;"><strong>④ 请求-响应（Request-Response）</strong>：A 发请求 → B 处理 → B 回复。s10 的协议系统就是这种模式的升级版。s09 的 message 类型可以做基础的请求-响应，但缺少 request_id 来关联一对消息。</p>
+    <p style="margin-top:8px;"><strong>四种模式递增了复杂度和能力。</strong>s09 实现了前三种，s10 实现了第四种的完整版（带 ID 关联和状态追踪）。</p>
+  </div>
+
+  <div class="card sky" style="margin-top:14px;">
+    <h3>🔄 Teammate 的生命周期状态机</h3>
+    <p>每个队友在 config.json 中的 status 字段不是一个简单的标签——它是一个<strong>状态机</strong>：</p>
+    <div class="fsm" style="margin:12px 0;">
+      <span style="font-family:monospace;font-size:12px;">spawn → </span>
+      <div class="state" style="border:2px solid var(--teal);">working<br>工作中</div>
+      <span style="font-family:monospace;font-size:12px;">→ loop结束 →</span>
+      <div class="state" style="border:2px solid var(--sky);">idle<br>空闲中</div>
+      <span style="font-family:monospace;font-size:12px;">→ 再次spawn →</span>
+      <div class="state" style="border:2px solid var(--teal);">working<br>又工作了</div>
+    </div>
+    <p>一个已经 idle 的队友可以被<strong>重新激活</strong>——Lead 再次 spawn 同一个名字，队友从 idle 变成 working，用<strong>新的 prompt</strong> 开始新一轮任务。这和 s04 的"每次新建子 Agent"完全不同——</p>
+    <p style="margin-top:6px;"><strong>s04</strong>：100 个任务 = 创建 100 个新子 Agent（每个从零开始，用完销毁）。</p>
+    <p><strong>s09</strong>：100 个任务 = 3 个队友轮流工作（Alice 干完变 idle → 再派 Alice 干下一个 → 状态在 config.json 中累积）。</p>
+    <p style="margin-top:6px;"><strong>可重用的 Agent 节省了"冷启动"成本</strong>——不需要每次都重新初始化 messages 上下文、重新理解系统环境。而且可以在 config.json 中追踪每个 Agent 的"工作历史"（做了多少任务、每次什么状态）。</p>
+  </div>
+</section>
+
+<!-- ====== M6 ====== -->
+<section class="section" id="s6">
+  <div class="section-header"><div class="step-num c2">6</div><h2>队友的 Agent Loop：带收件箱的 while 循环</h2></div>
+
+  <p style="color:var(--text-secondary); margin-bottom:12px;">
+    每个队友的 agent loop 和 s01 的结构一样——while True → LLM 调用 → 工具分发 → 循环。但有<strong>两个不同</strong>：
+  </p>
+
+  <div class="card">
+    <h3>不同一：每轮 LLM 调用前检查收件箱</h3>
+    <p>在调用 LLM 之前，先 <code>read_inbox(name)</code>。如果有新消息，把它们作为 user 消息注入到 messages 里。和 s08 的 drain_notifications 完全一样的模式——被动接收，不是主动轮询。</p>
+  </div>
+
+  <div class="card gold" style="margin-top:14px;">
+    <h3>不同二：跑完变 idle，不是销毁</h3>
+    <p>队友的 loop 有 <code>for _ in range(50)</code> 的安全上限（防止无限循环），但没有 subagent 的"完成后被丢弃"。loop 结束后，status 被设为 idle——队友还在，config.json 里还有它的记录，收件箱还在。下次 Lead 再 spawn 同一个名字，队友可以重新开始。</p>
+    <div class="code-dual" style="margin-top:10px;">
+      <div class="cn"><div class="col-label">📝 中文注释版 — 队友的核心循环</div><div class="code-block">
+<span class="kw">def</span> <span class="fn">_teammate_loop</span>(self, name, role, prompt):
+    messages = [{<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: prompt}]
+    <span class="kw">for</span> _ <span class="kw">in</span> <span class="fn">range</span>(<span class="num">50</span>):                      <span class="cm"># 最多 50 轮</span>
+        <span class="cm"># ① 先看有没有人给我发消息</span>
+        inbox = BUS.<span class="fn">read_inbox</span>(name)
+        <span class="kw">for</span> msg <span class="kw">in</span> inbox:
+            messages.<span class="fn">append</span>({<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: json.<span class="fn">dumps</span>(msg)})
+        <span class="cm"># ② 调用 LLM</span>
+        response = client.messages.<span class="fn">create</span>(...)
+        <span class="kw">if</span> response.stop_reason != <span class="str">"tool_use"</span>:
+            <span class="kw">break</span>                        <span class="cm"># LLM 觉得任务完成了</span>
+        <span class="cm"># ③ 执行工具（和 s01 一样）</span>
+    <span class="cm"># ④ 循环结束 → 把自己标为 idle（不是销毁！）</span>
+    self.<span class="fn">_find_member</span>(name)[<span class="str">"status"</span>] = <span class="str">"idle"</span>
+    self.<span class="fn">_save_config</span>()
+      </div></div>
+      <div class="en"><div class="col-label">💻 英文代码原版</div><div class="code-block">
+<span class="kw">def</span> <span class="fn">_teammate_loop</span>(self, name, role, prompt):
+    messages = [{<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: prompt}]
+    <span class="kw">for</span> _ <span class="kw">in</span> <span class="fn">range</span>(<span class="num">50</span>):
+        inbox = BUS.<span class="fn">read_inbox</span>(name)
+        <span class="kw">for</span> msg <span class="kw">in</span> inbox:
+            messages.<span class="fn">append</span>({<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: json.<span class="fn">dumps</span>(msg)})
+        response = client.messages.<span class="fn">create</span>(
+            system=sys_prompt, messages=messages, tools=tools, max_tokens=<span class="num">8000</span>)
+        messages.<span class="fn">append</span>({<span class="str">"role"</span>: <span class="str">"assistant"</span>, <span class="str">"content"</span>: response.content})
+        <span class="kw">if</span> response.stop_reason != <span class="str">"tool_use"</span>: <span class="kw">break</span>
+        <span class="cm"># execute tools...</span>
+    member = self.<span class="fn">_find_member</span>(name)
+    <span class="kw">if</span> member <span class="kw">and</span> member[<span class="str">"status"</span>] != <span class="str">"shutdown"</span>:
+        member[<span class="str">"status"</span>] = <span class="str">"idle"</span>
+        self.<span class="fn">_save_config</span>()
+      </div></div>
+    </div>
+  </div>
+
+  <div class="callout" style="margin-top:14px;">
+    <strong>subagent (s04) vs teammate (s09) 的本质区别</strong><br>
+    s04: 函数调用 <code>run_subagent(prompt)</code> → return string → 函数结束，局部变量销毁。<br>
+    s09: 线程启动 <code>thread.start()</code> → 线程一直跑 → loop 结束 → status=idle → <strong>线程对象还在，状态还在 config.json，收件箱还在</strong>。
+  </div>
+</section>
+
+<!-- ====== M7 ====== -->
+<section class="section" id="s7">
+  <div class="section-header"><div class="step-num c3">7</div><h2>Lead 的工具集 + s08 vs s09</h2></div>
+
+  <div class="card">
+    <h3>Lead Agent 有 9 个工具</h3>
+    <p>4 个基础工具（bash, read, write, edit）+ 5 个团队工具：</p>
+    <p style="margin-top:6px;"><strong>spawn_teammate(name, role, prompt)</strong>：派出队友。<br><strong>list_teammates()</strong>：查看团队状态（谁在团队里、各自什么状态）。<br><strong>send_message(to, content)</strong>：给某个队友发消息。<br><strong>read_inbox()</strong>：看自己的收件箱（队友发来的消息）。<br><strong>broadcast(content)</strong>：给所有人（除自己）群发。</p>
+  </div>
+
+  <table class="diff-table" style="margin-top:14px;">
+    <tr><th>组件</th><th>s08</th><th>s09</th></tr>
+    <tr><td>Agent数量</td><td class="old">1</td><td class="new">1 Lead + N 个 Teammate</td></tr>
+    <tr><td>持久化</td><td class="old">无</td><td class="new">config.json + JSONL inbox</td></tr>
+    <tr><td>线程用途</td><td class="old">后台跑 shell</td><td class="new">每个线程跑完整 agent loop</td></tr>
+    <tr><td>Agent通信</td><td class="old">无</td><td class="new">send_message + broadcast</td></tr>
+    <tr><td>生命周期</td><td class="old">一次性</td><td class="new">idle ↔ working 可循环</td></tr>
+    <tr><td>新工具</td><td class="old">bg_run + bg_check</td><td class="new">spawn + send + broadcast + read_inbox + list</td></tr>
+  </table>
+</section>
+
+<!-- ====== M8 ====== -->
+<section class="section" id="s8">
+  <div class="section-header"><div class="step-num c4">8</div><h2>从 s09 带走的四个核心认识</h2></div>
+
+  <div class="principle-grid" style="grid-template-columns:repeat(4,1fr);">
+    <div class="principle-card"><div class="principle-num">01</div><h4>持久身份 > 一次性</h4><p>有名字、有状态、有收件箱的 Agent 比每次新建的子 Agent 能干得多。可重用性是团队协作的基础。</p></div>
+    <div class="principle-card"><div class="principle-num">02</div><h4>文件即通信</h4><p>不需要消息队列、不需要 WebSocket。JSONL 文件的追加写 + 清空读就是一个完整的异步消息系统。</p></div>
+    <div class="principle-card"><div class="principle-num">03</div><h4>收件箱模式 = 被动接收</h4><p>Agent 不轮询"有人找我吗"，而是每轮被自动注入新消息。和 s08 的通知管道同一个哲学。</p></div>
+    <div class="principle-card"><div class="principle-num">04</div><h4>线程 = Agent 容器</h4><p>s04 的 Agent 活在函数调用里（用完即弃）。s09 的 Agent 活在线程里（直到 shutdown）。线程给了 Agent 独立的生命周期。</p></div>
+  </div>
+</section>
+
+<!-- ====== M9 ====== -->
+<section class="section" id="s9">
+  <div class="section-header"><div class="step-num c1">9</div><h2>落地案例：多 Agent 团队在真实系统中的应用</h2></div>
+
+  <div class="card">
+    <h3>📋 Claude Code 的子 Agent 系统（你每次复杂任务都在触发）</h3>
+    <p>Claude Code 在处理大型任务时会自动派发子 Agent（就是 s04 的 subagent 模式）。当你看到 Claude Code 显示 <code>Task: "搜索代码库中的认证逻辑"</code>——那就是一个子 Agent 在工作。</p>
+    <p style="margin-top:6px;">Claude Code 当前主要用 subagent 模式（s04），但在某些复杂场景下，多个子 Agent 会共享文件系统，通过 s07 的任务图状态隐式协调——这介于 s04 和 s09 之间。完全的 teammate 模式（s09 的 JSONL 邮箱）是 Claude Code 正在演进的方向。</p>
+  </div>
+
+  <div class="card gold" style="margin-top:14px;">
+    <h3>🤖 CrewAI：工业级的多 Agent 团队框架</h3>
+    <p><a href="https://github.com/crewAIInc/crewAI" style="color:var(--teal);">CrewAI</a> 是 Python 生态中最流行的多 Agent 框架之一。它的核心概念和 s09 几乎一一对应：</p>
+    <p style="margin-top:6px;"><strong>CrewAI Agent</strong> = s09 的 Teammate（有 name + role + goal）<br><strong>CrewAI Task</strong> = s07 的 Task（有 description + expected_output + dependencies）<br><strong>CrewAI Crew</strong> = s09 的 Team（一组 Agent + 一组 Task + 执行策略）</p>
+    <p style="margin-top:6px;">你学完 s09 后去看 CrewAI 的文档，会发现它只不过是 s07+s09 的工业加强版——任务图 + Agent 团队 + 更丰富的通信协议。</p>
+  </div>
+
+  <div class="card sky" style="margin-top:14px;">
+    <h3>🔬 Microsoft AutoGen：学术界的多 Agent 标杆</h3>
+    <p><a href="https://github.com/microsoft/autogen" style="color:var(--teal);">AutoGen</a> 是微软研究院开源的多 Agent 框架。它的核心是 <strong>ConversableAgent</strong>——一个有收件箱、能收发消息、能调用工具的 Agent。和 s09 的 teammate 结构完全一致。</p>
+    <p style="margin-top:6px;">AutoGen 的 Agent 之间通过"对话"来协调——A 发消息给 B，B 决定是否回复、怎么回复、什么时候结束。这和 s09 的 send_message + read_inbox 模式是同构的。只不过 AutoGen 加入了更多协议（handoff、group chat、nested chat）。</p>
+    <p style="margin-top:6px;"><strong>学完 s09 再看 AutoGen = 你已经理解了它的核心数据流</strong>——Agent 在循环中读消息、调 LLM 决策、发消息给其他 Agent。框架做的是让这个流程更稳健、更可配置。</p>
+  </div>
+
+  <div class="card coral" style="margin-top:14px;">
+    <h3>🏢 类比：从"一个人干活"到"一个团队干活"</h3>
+    <p>s01-s08 = <strong>单兵作战</strong>：一个 Agent 能干很多事，但总有上限。读代码、改代码、跑测试——全是一个人干。</p>
+    <p>s09 = <strong>组队协作</strong>：Lead 管全局，Alice 写代码，Bob 做测试。互相通信，协同推进。</p>
+    <p>类比公司运营：<strong>Subagent（s04）= 外包临时工</strong>——给一个任务，干完交结果，不保留状态。<strong>Teammate（s09）= 全职同事</strong>——有自己的工位（收件箱）、有职位（role）、今天干完明天继续。</p>
+    <p style="margin-top:6px;">理解这个区别，你就理解了什么时候在 Agent 项目中用 subagent（一次性查询/探索），什么时候用 teammate（持续协作/需要通信）。</p>
+  </div>
+
+  <div class="callout big" style="margin-top:20px;">
+    <strong>s10 将在此基础上加入"协议"</strong>——不是所有消息都是平等的。<br>
+    关停请求、计划审批——这些需要结构化协议来保证多 Agent 协作的安全性和一致性。<br>
+    s09 打开了多 Agent 的大门，s10-s12 将让这个团队真正可治理。
+  </div>
+</section>
+
+<section class="next-section">
+  <p style="color:var(--text-muted);margin-bottom:14px;font-size:14px;">
+    s09 有了团队通信，但缺少协作协议。<br>
+    <strong>s10：怎么让 Agent 之间安全地协调关停和审批？</strong>
+  </p>
+  <a href="s10-team-protocols.html" class="next-arrow">s10: Team Protocols →</a>
+</section>
+
+</div></div>
+
+<script>
+(function(){const L=document.querySelectorAll('.sidebar-nav a[href^="#"]');const S=[];L.forEach(a=>{const el=document.getElementById(a.getAttribute('href').substring(1));if(el)S.push({el,a})});function U(){let c=S[0];for(const s of S){if(s.el.getBoundingClientRect().top<=120)c=s}L.forEach(a=>a.classList.remove('active'));if(c){c.a.classList.add('active');c.a.scrollIntoView({block:"nearest",behavior:"smooth"})}}window.addEventListener('scroll',U,{passive:true});U();document.querySelectorAll('.sidebar a').forEach(a=>a.addEventListener('click',()=>document.getElementById('sidebar').classList.remove('open')));})();
+</script>
+</body>
+</html>

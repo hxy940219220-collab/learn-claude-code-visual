@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>s07: Task System — Learn Claude Code</title>
+<style>
+:root{--teal:#2BA8A2;--teal-light:#3CC4BD;--teal-dark:#1E8C86;--teal-bg:#E8F6F5;--gold:#FFD23F;--gold-dark:#E6B800;--coral:#EF6C4A;--coral-dark:#D45233;--cream:#FFF8E7;--sky:#5DADE2;--surface:#EFF8F7;--white:#FFFFFF;--success:#27AE60;--error:#E74C3C;--text:#1a1a2e;--text-secondary:#555;--text-muted:#888;--shadow-teal:0 4px 20px rgba(43,168,162,0.30);--shadow-gold:0 4px 20px rgba(255,210,63,0.40);--shadow-card:0 4px 20px rgba(43,168,162,0.10);--radius-sm:8px;--radius-md:16px;--radius-lg:24px;--radius-round:999px;--nav-width:210px}
+*{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--surface);color:var(--text);line-height:1.8}
+.sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--nav-width);background:var(--white);border-right:2px dashed var(--teal-light);padding:20px 0;z-index:100;overflow-y:auto;box-shadow:2px 0 20px rgba(0,0,0,0.04)}
+.sidebar-header{padding:0 18px 14px;border-bottom:2px dashed var(--teal-light);margin-bottom:12px}
+.sidebar-header .logo{font-weight:800;font-size:14px;color:var(--teal-dark);letter-spacing:1px;display:flex;align-items:center;gap:6px}
+.sidebar-header .badge{display:inline-block;margin-top:6px;background:var(--gold);color:var(--teal-dark);font-weight:800;font-size:10px;padding:2px 10px;border-radius:var(--radius-round);letter-spacing:2px}
+.sidebar-nav{list-style:none;padding:0 10px}.sidebar-nav li{margin-bottom:2px}
+.sidebar-nav a{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:var(--radius-sm);font-size:12px;font-weight:600;color:var(--text-secondary);text-decoration:none;transition:all 0.2s ease}
+.sidebar-nav a:hover{background:var(--teal-bg);color:var(--teal-dark)}.sidebar-nav a.active{background:var(--teal);color:white;box-shadow:var(--shadow-teal)}
+.sidebar-nav .nav-num{width:18px;height:18px;border-radius:50%;background:var(--teal-bg);color:var(--teal-dark);font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sidebar-nav a.active .nav-num{background:rgba(255,255,255,0.25);color:white}
+.sidebar-back{display:flex;align-items:center;gap:6px;padding:6px 10px;margin:0 10px 4px;font-size:11px;font-weight:600;color:var(--text-muted);text-decoration:none;border-radius:var(--radius-md);transition:all 0.2s ease}
+.sidebar-back:hover{background:var(--teal-bg);color:var(--teal-dark)}.sidebar-back .home-dot{width:22px;height:22px;border-radius:var(--radius-sm);background:var(--teal-bg);display:flex;align-items:center;justify-content:center;font-size:12px;transition:all 0.25s ease}
+.sidebar-back:hover .home-dot{background:var(--teal);transform:scale(1.1)}.sidebar-home-bottom{margin-top:8px!important;padding-top:10px!important;border-top:2px dashed var(--teal-light)}
+.main{margin-left:var(--nav-width);padding:48px 40px 80px;display:flex;justify-content:center}.main-inner{max-width:780px;width:100%}
+.hero{text-align:center;padding:32px 0 44px}.hero-badge{display:inline-block;background:var(--teal-bg);color:var(--teal-dark);font-weight:800;font-size:13px;padding:5px 18px;border-radius:var(--radius-round);letter-spacing:3px;margin-bottom:20px;border:2px dashed var(--teal)}
+.hero h1{font-size:48px;font-weight:800;color:var(--teal-dark);margin-bottom:12px}.hero h1 .accent{color:var(--coral)}
+.hero-motto{font-size:16px;color:var(--teal);font-weight:700;margin-bottom:8px}.hero-sub{font-size:15px;color:var(--text-secondary);max-width:560px;margin:0 auto}
+.section{margin-top:52px;scroll-margin-top:24px}.section-header{display:flex;align-items:center;gap:10px;margin-bottom:24px;padding-bottom:14px;border-bottom:3px dashed var(--teal-light)}
+.section-header .step-num{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;color:white;box-shadow:var(--shadow-teal);flex-shrink:0}.c1{background:var(--teal)}.c2{background:var(--gold-dark)}.c3{background:var(--coral)}.c4{background:var(--sky)}
+.section-header h2{font-size:22px;font-weight:800;color:var(--teal-dark)}
+.card{background:var(--white);border-radius:var(--radius-lg);padding:22px 26px;margin-bottom:16px;box-shadow:var(--shadow-card);border-left:5px solid var(--teal)}
+.card.gold{border-left-color:var(--gold)}.card.coral{border-left-color:var(--coral)}.card.sky{border-left-color:var(--sky)}
+.card h3{font-size:17px;font-weight:800;color:var(--teal-dark);margin-bottom:8px}.card h4{font-size:15px;font-weight:700;color:var(--teal-dark);margin:12px 0 6px}
+.card p{font-size:14px;color:var(--text-secondary);margin-bottom:6px}.card p:last-child{margin-bottom:0}
+.card code{background:var(--teal-bg);color:var(--teal-dark);padding:1px 6px;border-radius:3px;font-size:12px;font-weight:600;font-family:"SF Mono","Fira Code",monospace}
+.card ul,.card ol{padding-left:20px;margin:8px 0}.card li{font-size:14px;color:var(--text-secondary);margin-bottom:4px}
+.callout{background:var(--cream);border:2px dashed var(--gold);border-radius:var(--radius-md);padding:14px 18px;margin:14px 0;font-size:14px}.callout strong{color:var(--coral)}.callout.big{font-size:16px;padding:20px 24px;text-align:center}
+.code-block{background:#1a1a2e;color:#d4d4d4;border-radius:var(--radius-md);padding:14px 18px;margin-top:8px;overflow-x:auto;font-family:"SF Mono","Fira Code",monospace;font-size:12px;line-height:1.8}
+.code-block .kw{color:#c792ea}.code-block .fn{color:#82aaff}.code-block .str{color:#c3e88d}.code-block .cm{color:#546e7a;font-style:italic}.code-block .hl{color:#ffd23f}
+.why-box{background:var(--teal-bg);border-radius:var(--radius-md);padding:12px 16px;margin-top:8px}.why-box .q{font-weight:800;font-size:13px;color:var(--teal-dark);margin-bottom:4px}.why-box .a{font-size:13px;color:var(--text-secondary)}
+/* Story flow */
+.story{background:var(--white);border-radius:var(--radius-lg);padding:24px 28px;margin:16px 0;box-shadow:var(--shadow-card);border:2px solid var(--teal-light)}
+.story .scene{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px}.story .scene:last-child{margin-bottom:0}
+.story .scene-num{width:28px;height:28px;border-radius:50%;background:var(--teal);color:white;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.story .scene-content{flex:1}.story .scene-content p{font-size:14px;color:var(--text-secondary);margin-bottom:4px}
+.story .scene-content .highlight{background:#fff3cd;padding:2px 8px;border-radius:4px;font-weight:600}
+/* Simple DAG visual */
+.simple-dag{display:flex;flex-direction:column;align-items:center;gap:0;margin:16px 0;font-family:"SF Mono","Fira Code",monospace;font-size:13px;line-height:1.6}
+.simple-dag .row{display:flex;align-items:center;gap:24px;flex-wrap:wrap;justify-content:center}
+.simple-dag .node{background:var(--white);border-radius:var(--radius-md);padding:10px 16px;box-shadow:var(--shadow-sm);text-align:center}
+.simple-dag .node.ok{border:2px solid var(--success)}.simple-dag .node.now{border:2px solid var(--teal);box-shadow:var(--shadow-teal)}.simple-dag .node.wait{border:2px dashed var(--coral)}
+.simple-dag .arrow{color:var(--text-muted);font-size:20px;margin:4px 0}.simple-dag .note{color:var(--text-muted);font-size:11px;margin:2px 0}
+/* Analogy box */
+.analogy{background:var(--cream);border-radius:var(--radius-lg);padding:20px 24px;margin:16px 0;border:2px dashed var(--gold)}
+.analogy h4{font-size:15px;font-weight:800;color:#8a6d00;margin-bottom:8px}.analogy p{font-size:14px;color:var(--text-secondary);margin-bottom:6px}
+/* Before/after */
+.evo{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}@media(max-width:640px){.evo{grid-template-columns:1fr}}
+.evo-box{background:var(--white);border-radius:var(--radius-lg);padding:20px;box-shadow:var(--shadow-card)}.evo-box.old{border-top:4px solid var(--coral)}.evo-box.new{border-top:4px solid var(--success)}
+.evo-box h4{font-size:14px;font-weight:800;margin-bottom:8px}.evo-box p{font-size:13px;color:var(--text-secondary);margin-bottom:6px}
+.principle-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:20px}@media(max-width:640px){.principle-grid{grid-template-columns:1fr}}
+.principle-card{background:var(--white);border-radius:var(--radius-lg);padding:22px 18px;text-align:center;box-shadow:var(--shadow-card)}
+.principle-num{font-size:34px;font-weight:800;margin-bottom:6px}.principle-card:nth-child(1) .principle-num{color:var(--teal)}.principle-card:nth-child(2) .principle-num{color:var(--gold-dark)}.principle-card:nth-child(3) .principle-num{color:var(--coral)}
+.principle-card h4{font-size:14px;font-weight:800;margin-bottom:6px}.principle-card p{font-size:13px;color:var(--text-secondary);line-height:1.65}
+.next-section{text-align:center;padding:40px 0 16px;margin-top:44px;border-top:2px dashed var(--teal-light)}
+.next-arrow{display:inline-block;background:var(--gold);color:var(--teal-dark);font-weight:800;padding:11px 28px;border-radius:var(--radius-round);font-size:14px;box-shadow:var(--shadow-gold);text-decoration:none;transition:transform 0.2s ease;letter-spacing:1px}.next-arrow:hover{transform:scale(1.05)}
+.code-dual{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}@media(max-width:640px){.code-dual{grid-template-columns:1fr}}
+.code-dual .code-block{margin-top:0}.code-dual .col-label{font-family:-apple-system,sans-serif;font-size:11px;font-weight:800;letter-spacing:2px;padding:3px 10px;border-radius:var(--radius-round);display:inline-block;margin-bottom:6px}
+.code-dual .cn .col-label{background:var(--teal-bg);color:var(--teal-dark)}.code-dual .en .col-label{background:#f0f0f0;color:#555}
+.mobile-nav-toggle{display:none;position:fixed;top:12px;left:12px;z-index:200;width:40px;height:40px;border-radius:50%;background:var(--teal);color:white;border:none;font-size:18px;cursor:pointer;box-shadow:var(--shadow-teal)}
+@media(max-width:768px){.sidebar{transform:translateX(-100%);transition:transform 0.3s ease;width:240px}.sidebar.open{transform:translateX(0)}.main{margin-left:0;padding:56px 18px 64px}.mobile-nav-toggle{display:flex;align-items:center;justify-content:center}.hero h1{font-size:34px}}
+</style>
+</head>
+<body>
+
+<button class="mobile-nav-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header"><div class="logo">⚡ Learn Claude Code</div><div class="badge">s07</div></div>
+  <a href="s06-context-compact.html" class="sidebar-back">← s06: Context Compact</a>
+  <ul class="sidebar-nav">
+    <li><a href="#s1"><span class="nav-num">1</span>先讲一个故事</a></li>
+    <li><a href="#s2"><span class="nav-num">2</span>s03 的 Todo 为什么不够</a></li>
+    <li><a href="#s3"><span class="nav-num">3</span>s07 怎么解决的</a></li>
+    <li><a href="#s4"><span class="nav-num">4</span>任务怎么存到磁盘</a></li>
+    <li><a href="#s5"><span class="nav-num">5</span>依赖怎么自动解锁</a></li>
+    <li><a href="#s6"><span class="nav-num">6</span>四个工具配合使用</a></li>
+    <li><a href="#s7"><span class="nav-num">7</span>任务图能做什么</a></li>
+    <li><a href="#s8"><span class="nav-num">8</span>一句总结</a></li>
+    <li><a href="#s9"><span class="nav-num">9</span>真实应用场景</a></li>
+  </ul>
+  <a href="index.html" class="sidebar-back sidebar-home-bottom"><span class="home-dot">🏠</span>课程首页</a>
+</aside>
+
+<div class="main"><div class="main-inner">
+
+<header class="hero">
+  <div class="hero-badge">HARNESS 107</div>
+  <h1>Task <span class="accent">System</span></h1>
+  <div class="hero-motto">"大目标拆小任务，排好序，记在磁盘上"</div>
+  <p class="hero-sub">s03 的 TodoWrite 是便签纸——写完随手贴，风一吹就没了。<br>s07 的 Task System 是项目管理本——写在纸上，合上本子明天还能翻到。</p>
+</header>
+
+<!-- ====== M1：故事 ====== -->
+<section class="section" id="s1">
+  <div class="section-header"><div class="step-num c1">1</div><h2>先讲一个故事：装一个宜家书柜</h2></div>
+
+  <div class="story">
+    <div class="scene">
+      <div class="scene-num">1</div>
+      <div class="scene-content">
+        <p>你买了一个宜家书柜。打开包装，里面有 <strong>5 个步骤</strong> 的说明书：</p>
+        <p>📦 <strong>第 1 步</strong>：组装框架<br>
+        🔩 <strong>第 2 步</strong>：装上隔板（<span class="highlight">需要第 1 步完成</span>）<br>
+        🚪 <strong>第 3 步</strong>：装柜门（<span class="highlight">需要第 1 步完成</span>）<br>
+        🔒 <strong>第 4 步</strong>：装门把手（<span class="highlight">需要第 3 步完成</span>——门没装好，把手没地方拧）<br>
+        ✅ <strong>第 5 步</strong>：检查所有螺丝（<span class="highlight">需要第 2 步和第 4 步都完成</span>）</p>
+        <p>你一看就明白了：<strong>第 2 步和第 3 步可以同时做</strong>（都只依赖第 1 步，互不依赖）。但第 4 步必须等第 3 步完成。第 5 步必须等第 2 和第 4 步都完成。</p>
+      </div>
+    </div>
+    <div class="scene">
+      <div class="scene-num">2</div>
+      <div class="scene-content">
+        <p>现在想象：这个说明书不是画在纸上的，而是<strong>写在 5 张便签纸上</strong>——每张写一个步骤，没有编号，没有箭头。你把它们贴在墙上。</p>
+        <p>问题来了：<strong>你怎么知道哪步先做？哪步后做？哪两步可以同时做？</strong></p>
+        <p>你只能靠脑子猜。如果猜错了——比如先做第 4 步（装门把手）——你会发现门还没装，白费功夫。</p>
+      </div>
+    </div>
+    <div class="scene">
+      <div class="scene-num">3</div>
+      <div class="scene-content">
+        <p><strong>这就是 s03（TodoWrite）和 s07（Task System）的区别。</strong></p>
+        <p>s03 = 便签纸：每个任务独立写在一张纸上，贴在墙上。顺序和依赖关系全靠你（Agent）的脑子。</p>
+        <p>s07 = 说明书：每个任务有编号、有依赖箭头、有完成状态。<strong>系统帮你记住了"哪步要等哪步"</strong>——你不需要记，看说明书就行。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== M2：s03 不够 ====== -->
+<section class="section" id="s2">
+  <div class="section-header"><div class="step-num c2">2</div><h2>s03 的 Todo 为什么不够用？</h2></div>
+
+  <p style="color:var(--text-secondary); margin-bottom:16px;">
+    先理解 s03 的 Todo 长什么样，然后看它在哪些场景下会出问题。
+  </p>
+
+  <div class="card">
+    <h3>s03 的 Todo 就是一张"待办清单"</h3>
+    <p>你见过手机上的备忘录吧？s03 就是那个：</p>
+    <div style="font-family:monospace;font-size:13px;line-height:2;margin:8px 0;color:var(--text-secondary);">
+      [ ] 搭建项目骨架<br>
+      [>] 实现登录功能 ← 正在做<br>
+      [ ] 写单元测试<br>
+    </div>
+    <p>这张清单有三个特点：</p>
+    <p><strong>① 存在脑子里（内存里）</strong>：关掉程序，清单就没了。就像你把待办事项记在心里——忘了就是忘了。</p>
+    <p><strong>② 每一项都是平等的</strong>：看不出来"写测试"依赖"实现登录"——它们是并列的。就像三张便签纸贴在墙上，没有箭头连接。</p>
+    <p><strong>③ 只有做没做两种状态</strong>：pending（还没做）、in_progress（正在做）、completed（做完了）。没有"我在等别人先做完"这种状态。</p>
+  </div>
+
+  <div class="card coral" style="margin-top:14px;">
+    <h3>三个具体的问题场景</h3>
+    <p><strong>场景一 —— 关掉程序再打开</strong></p>
+    <p>你今天用 Agent 建了一个项目，分解成 5 个任务，完成了 2 个。明天打开 Agent 继续——<strong>它完全不记得昨天做过什么了</strong>。Todo 列表是从零开始的。</p>
+    <p style="margin-top:8px;"><strong>场景二 —— 任务 B 必须等 A 做完</strong></p>
+    <p>"写单元测试"必须等"实现登录功能"完成。但 Todo 列表看不出来这种关系。Agent 可能同时做这两件事——然后发现测试写好了但登录代码还没写，测试当然全失败。</p>
+    <p style="margin-top:8px;"><strong>场景三 —— Agent 对话太长，被压缩了</strong></p>
+    <p>s06 的压缩机制一跑，Todo 列表就没了——它在内存里，不在磁盘上。Agent 的"记忆"被重置了。</p>
+  </div>
+
+  <div class="analogy">
+    <h4>🗂️ 生活类比</h4>
+    <p>s03 的 Todo = <strong>你脑子里记的待办事项</strong>。洗个澡可能就忘了。</p>
+    <p>s07 的 Task System = <strong>你写在笔记本上的待办事项</strong>。合上本子、过一周再翻开——还在。</p>
+    <p>而且 s07 的笔记本不光记"要做什么"，还记<strong>"这件事要等那件事做完才能开始"</strong>——像宜家说明书的箭头。</p>
+  </div>
+</section>
+
+<!-- ====== M3：s07 怎么解决的 ====== -->
+<section class="section" id="s3">
+  <div class="section-header"><div class="step-num c3">3</div><h2>s07 做了什么改变？</h2></div>
+
+  <p style="color:var(--text-secondary); margin-bottom:16px;">s07 做了<strong>两件事</strong>，每件都很简单，但合在一起就完全不一样了。</p>
+
+  <div class="evo">
+    <div class="evo-box old">
+      <h4>s03 的做法</h4>
+      <p><strong>存储位置</strong>：存在 Python 程序的内存里。<br>程序关了 → 没了。</p>
+      <p style="margin-top:8px;"><strong>任务关系</strong>：没有关系。<br>每个任务是孤立的。</p>
+      <p style="margin-top:8px;"><strong>任务格式</strong>：一条文本 + 一个状态标记。<br><code>"实现登录" [pending]</code></p>
+    </div>
+    <div class="evo-box new">
+      <h4>s07 的做法</h4>
+      <p><strong>存储位置</strong>：存在硬盘上，一个任务一个文件。<br>程序关了 → 文件还在。</p>
+      <p style="margin-top:8px;"><strong>任务关系</strong>：每个任务可以写"我要等谁做完"。<br><code>blockedBy: [1, 3]</code></p>
+      <p style="margin-top:8px;"><strong>任务格式</strong>：更丰富的信息。<br>标题 + 描述 + 状态 + 依赖列表 + 谁在做</p>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px;">
+    <h3>"改变一"：把任务写到硬盘上，而不是记在脑子里</h3>
+    <p>s07 里每个任务是一个<strong>独立的 JSON 文件</strong>，存在 <code>.tasks/</code> 文件夹下。JSON 是一种人类也能读懂的文本格式——你可以双击打开看。</p>
+    <p style="margin-top:6px;">下面是一个真实的任务文件内容：</p>
+    <div class="code-dual">
+      <div class="cn"><div class="col-label">📝 中文注释版</div><div class="code-block">
+{                             <span class="cm">← 一个花括号 = 一个任务</span>
+  <span class="str">"id"</span>: 3,                    <span class="cm">← 编号：第 3 号任务</span>
+  <span class="str">"subject"</span>: <span class="str">"实现密码哈希"</span>,    <span class="cm">← 要做什么（标题）</span>
+  <span class="str">"description"</span>: <span class="str">"用bcrypt加密"</span>,<span class="cm">← 详细说明（可选）</span>
+  <span class="str">"status"</span>: <span class="str">"pending"</span>,        <span class="cm">← 还没开始做</span>
+  <span class="str">"blockedBy"</span>: [<span class="hl">1</span>],          <span class="cm">← ⭐ 依赖任务1，它完成了我才能开始</span>
+  <span class="str">"owner"</span>: <span class="str">""</span>                 <span class="cm">← 谁在做（s09多Agent时用到）</span>
+}
+      </div></div>
+      <div class="en"><div class="col-label">💻 英文代码原版</div><div class="code-block">
+{
+  <span class="str">"id"</span>: 3,
+  <span class="str">"subject"</span>: <span class="str">"Implement password hashing"</span>,
+  <span class="str">"description"</span>: <span class="str">"Use bcrypt to hash user passwords"</span>,
+  <span class="str">"status"</span>: <span class="str">"pending"</span>,
+  <span class="str">"blockedBy"</span>: [1],
+  <span class="str">"owner"</span>: <span class="str">""</span>
+}
+      </div></div>
+    </div>
+    <p style="margin-top:8px;"><strong>保存到磁盘的关键好处</strong>：s06 的压缩不会影响它。Agent 重启后，扫一眼 <code>.tasks/</code> 文件夹就知道所有任务的状态。就像你合上笔记本，第二天翻开——内容还在。</p>
+  </div>
+
+  <div class="card gold" style="margin-top:14px;">
+    <h3>"改变二"：任务之间可以写"我等谁"</h3>
+    <p>s03 的每个任务彼此独立。s07 加了一个关键信息：<strong>"我等谁"（blockedBy）</strong>。</p>
+
+    <div class="simple-dag" style="margin-top:12px;">
+      <div class="row">
+        <div class="node ok">#1 建框架<br>已完成 ✓</div>
+      </div>
+      <div class="arrow">↓ 第1步完成，解锁了两个任务</div>
+      <div class="row" style="gap:40px;">
+        <div class="node now">#2 装隔板<br>正在做 →<br>等谁：[1]</div>
+        <div class="node now">#3 装柜门<br>正在做 →<br>等谁：[1]</div>
+      </div>
+      <div class="note">↑ 这两个互不等对方——它们可以同时做</div>
+      <div class="arrow">↓ 两个都完成才解锁下一步</div>
+      <div class="row">
+        <div class="node wait">#4 装把手<br>等待中...<br>等谁：[3]</div>
+      </div>
+    </div>
+
+    <p style="margin-top:10px;"><strong>关键理解</strong>：任务 2 和任务 3 为什么能同时做？不是因为有人告诉它们"你们可以并行"——而是因为它们<strong>都不在对方的"等谁"列表里</strong>。没有依赖 = 可以并行。这是一个非常自然的表达方式。</p>
+  </div>
+</section>
+
+<!-- ====== M4：怎么存 ====== -->
+<section class="section" id="s4">
+  <div class="section-header"><div class="step-num c4">4</div><h2>任务怎么存到磁盘？</h2></div>
+
+  <p style="color:var(--text-secondary); margin-bottom:16px;">不需要数据库，不需要安装任何东西。就是一个文件夹，里面放一堆 JSON 文件。</p>
+
+  <div class="card">
+    <h3>文件夹长这样</h3>
+    <div class="code-block">
+<span class="cm">.tasks/                      ← 一个叫 .tasks 的文件夹</span>
+├── task_1.json              <span class="cm">← 第 1 号任务</span>
+├── task_2.json              <span class="cm">← 第 2 号任务</span>
+├── task_3.json              <span class="cm">← 第 3 号任务</span>
+└── task_4.json              <span class="cm">← 以此类推...</span>
+    </div>
+    <p style="margin-top:8px;">文件命名规则很简单：<code>task_编号.json</code>。编号是自动递增的——你创建第 1 个任务它是 1，第 2 个是 2，第 3 个是 3……</p>
+    <p><strong>为什么每个任务是一个文件，而不是所有任务塞一个文件？</strong> 因为改一个任务时只需要写那一个文件。如果 50 个任务塞一个文件，你改第 23 号任务的状态，要重新写整个文件——慢而且容易出错。</p>
+  </div>
+
+  <div class="card gold" style="margin-top:14px;">
+    <h3>程序怎么操作这些文件？</h3>
+    <p>代码做四件事（专业术语叫 CRUD——创建、读取、更新、删除）：</p>
+    <p><strong>① 创建任务</strong>：程序给任务分配一个编号（比已有最大编号 +1），写好标题、状态、依赖等信息，写入一个新文件。</p>
+    <p><strong>② 读取单个任务</strong>：程序根据编号找到对应的文件，读出来。</p>
+    <p><strong>③ 更新任务</strong>：程序找到文件，读出来，修改里面的字段（比如把状态从 pending 改成 completed），再写回去。</p>
+    <p><strong>④ 列出所有任务</strong>：程序扫描 .tasks/ 文件夹下的所有 task_*.json 文件，读取每个，整理成列表。</p>
+    <p style="margin-top:8px;"><strong>不需要担心并发冲突</strong>——目前只有一个 Agent 在操作这些文件。后面 s09 多个 Agent 同时操作时，才会涉及"谁先改谁后改"的问题。</p>
+  </div>
+
+  <div class="card sky" style="margin-top:14px;">
+    <h3>核心代码：怎么创建和更新任务</h3>
+    <div class="code-dual">
+      <div class="cn"><div class="col-label">📝 中文注释版</div><div class="code-block">
+<span class="cm"># 创建任务：填好信息 → 写入文件 → ID 自增</span>
+<span class="kw">def</span> <span class="fn">create</span>(self, subject, description=<span class="str">""</span>):
+    task = {
+        <span class="str">"id"</span>: self._next_id,          <span class="cm"># 自动分配编号</span>
+        <span class="str">"subject"</span>: subject,           <span class="cm"># 任务标题</span>
+        <span class="str">"description"</span>: description,   <span class="cm"># 详细描述（可选）</span>
+        <span class="str">"status"</span>: <span class="str">"pending"</span>,         <span class="cm"># 新任务默认"还没开始"</span>
+        <span class="str">"blockedBy"</span>: [],              <span class="cm"># 初始不依赖任何人</span>
+        <span class="str">"owner"</span>: <span class="str">""</span>,
+    }
+    self.<span class="fn">_save</span>(task)                  <span class="cm"># 写入 task_{id}.json</span>
+    self._next_id += <span class="num">1</span>               <span class="cm"># 编号+1</span>
+    <span class="kw">return</span> json.<span class="fn">dumps</span>(task)           <span class="cm"># 返回给 LLM 看</span>
+
+<span class="cm"># 更新任务：读文件 → 改字段 → 写回去</span>
+<span class="cm"># ⭐ 标为 completed 时自动触发 _clear_dependency</span>
+<span class="kw">def</span> <span class="fn">update</span>(self, task_id, status=<span class="kw">None</span>, add_blocked_by=<span class="kw">None</span>, remove_blocked_by=<span class="kw">None</span>):
+    task = self.<span class="fn">_load</span>(task_id)          <span class="cm"># 读文件</span>
+    <span class="kw">if</span> status:
+        task[<span class="str">"status"</span>] = status         <span class="cm"># 改状态</span>
+        <span class="kw">if</span> status == <span class="str">"completed"</span>:       <span class="cm"># ⭐ 完成了 → 自动解锁下游</span>
+            self.<span class="fn">_clear_dependency</span>(task_id)
+    <span class="kw">if</span> add_blocked_by:                <span class="cm"># 添加依赖</span>
+        task[<span class="str">"blockedBy"</span>] = <span class="kw">list</span>(<span class="kw">set</span>(task[<span class="str">"blockedBy"</span>] + add_blocked_by))
+    <span class="kw">if</span> remove_blocked_by:             <span class="cm"># 移除依赖</span>
+        task[<span class="str">"blockedBy"</span>] = [x <span class="kw">for</span> x <span class="kw">in</span> task[<span class="str">"blockedBy"</span>] <span class="kw">if</span> x <span class="kw">not</span> <span class="kw">in</span> remove_blocked_by]
+    self.<span class="fn">_save</span>(task)                   <span class="cm"># 写回文件</span>
+      </div></div>
+      <div class="en"><div class="col-label">💻 英文代码原版</div><div class="code-block">
+<span class="kw">def</span> <span class="fn">create</span>(self, subject, description=<span class="str">""</span>):
+    task = {
+        <span class="str">"id"</span>: self._next_id,
+        <span class="str">"subject"</span>: subject,
+        <span class="str">"description"</span>: description,
+        <span class="str">"status"</span>: <span class="str">"pending"</span>,
+        <span class="str">"blockedBy"</span>: [],
+        <span class="str">"owner"</span>: <span class="str">""</span>,
+    }
+    self.<span class="fn">_save</span>(task)
+    self._next_id += <span class="num">1</span>
+    <span class="kw">return</span> json.<span class="fn">dumps</span>(task, indent=<span class="num">2</span>)
+
+<span class="kw">def</span> <span class="fn">update</span>(self, task_id, status=<span class="kw">None</span>,
+           add_blocked_by=<span class="kw">None</span>, remove_blocked_by=<span class="kw">None</span>):
+    task = self.<span class="fn">_load</span>(task_id)
+    <span class="kw">if</span> status:
+        task[<span class="str">"status"</span>] = status
+        <span class="kw">if</span> status == <span class="str">"completed"</span>:
+            self.<span class="fn">_clear_dependency</span>(task_id)
+    <span class="kw">if</span> add_blocked_by:
+        task[<span class="str">"blockedBy"</span>] = <span class="kw">list</span>(<span class="kw">set</span>(task[<span class="str">"blockedBy"</span>] + add_blocked_by))
+    <span class="kw">if</span> remove_blocked_by:
+        task[<span class="str">"blockedBy"</span>] = [x <span class="kw">for</span> x <span class="kw">in</span> task[<span class="str">"blockedBy"</span>] <span class="kw">if</span> x <span class="kw">not</span> <span class="kw">in</span> remove_blocked_by]
+    self.<span class="fn">_save</span>(task)
+      </div></div>
+    </div>
+    <p style="margin-top:8px;">注意 <code>update</code> 里 <code>if status == "completed"</code> 那行——<strong>标为完成时自动调用 _clear_dependency</strong>。Agent 只需说"我做完了"，系统自动通知所有下游。</p>
+  </div>
+</section>
+
+<!-- ====== M5：自动解锁 ====== -->
+<section class="section" id="s5">
+  <div class="section-header"><div class="step-num c1">5</div><h2>最巧妙的设计：完成一件事，自动解锁等它的人</h2></div>
+
+  <p style="color:var(--text-secondary); margin-bottom:16px;">
+    这是 s07 最聪明的地方。不是让 Agent 手动去通知"我做完了，你们可以开始了"——而是系统自动帮你做这件事。
+  </p>
+
+  <div class="story">
+    <div class="scene">
+      <div class="scene-num">1</div>
+      <div class="scene-content">
+        <p><strong>没有自动解锁的话</strong>，Agent 要这样做：</p>
+        <p>① 把任务 #1 标记为"完成"<br>② 去检查任务 #2：它等 #1 吗？是 → 把 #1 从 #2 的"等谁"列表里删掉<br>③ 去检查任务 #3：它等 #1 吗？是 → 把 #1 从 #3 的"等谁"列表里删掉<br>④ 去检查任务 #4：它等 #1 吗？...<br>⑤ 去检查任务 #5：...<br><strong>做完一个任务，还要挨个通知所有"等它的人"。又麻烦又容易漏。</strong></p>
+      </div>
+    </div>
+    <div class="scene">
+      <div class="scene-num">2</div>
+      <div class="scene-content">
+        <p><strong>s07 的做法</strong>：Agent 只需要做一件事——把 #1 标为"完成"。</p>
+        <p><span class="highlight">系统自动做剩下的</span>：扫描所有任务文件，找到所有"等谁"列表里包含 #1 的任务，把 #1 从它们的列表里删掉。</p>
+        <p>Agent 完全不用操心"通知下游"这件事。它只需要说"我做完了"，系统自动通知所有等它的人。<strong>这就像一个连锁反应——你推倒了第一块多米诺骨牌，后面的事情自动发生。</strong></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px;">
+    <h3>一个具体例子，走一遍</h3>
+    <p>假设有三个任务：<strong>#1 搭建框架</strong>（已完成）→ <strong>#2 实现登录</strong>（等 #1）→ <strong>#3 写测试</strong>（等 #2）。</p>
+
+    <div class="simple-dag" style="margin:12px 0;">
+      <div class="row">
+        <div class="node ok">#1<br>已完成 ✓</div>
+        <span style="font-size:20px;">→</span>
+        <div class="node now">#2<br>正在做<br>等谁：[1]</div>
+        <span style="font-size:20px;">→</span>
+        <div class="node wait">#3<br>等待中<br>等谁：[2]</div>
+      </div>
+    </div>
+
+    <p style="margin-top:10px;"><strong>Agent 把 #2 标为"完成"时，代码层面发生了什么：</strong></p>
+    <div class="code-dual">
+      <div class="cn"><div class="col-label">📝 中文注释版</div><div class="code-block">
+<span class="cm"># Agent 调用 task_update(task_id=2, status="completed")</span>
+<span class="cm"># ↓ update() 内部检测到 status=="completed"，自动触发：</span>
+
+<span class="kw">def</span> <span class="fn">_clear_dependency</span>(self, completed_id):
+    <span class="cm"># 扫描 .tasks/ 下所有 task_*.json 文件</span>
+    <span class="kw">for</span> f <span class="kw">in</span> self.dir.<span class="fn">glob</span>(<span class="str">"task_*.json"</span>):
+        task = json.<span class="fn">loads</span>(f.<span class="fn">read_text</span>())       <span class="cm"># 读取每个任务</span>
+        <span class="cm"># 如果这个任务的 blockedBy 里包含已完成的 ID</span>
+        <span class="kw">if</span> completed_id <span class="kw">in</span> task.<span class="fn">get</span>(<span class="str">"blockedBy"</span>, []):
+            task[<span class="str">"blockedBy"</span>].<span class="fn">remove</span>(completed_id)  <span class="cm"># 从依赖列表移除</span>
+            self.<span class="fn">_save</span>(task)                       <span class="cm"># 写回磁盘</span>
+
+<span class="cm"># 执行结果：#3 的 blockedBy 从 [2] 变成 [] → 自动解锁！</span>
+      </div></div>
+      <div class="en"><div class="col-label">💻 英文代码原版</div><div class="code-block">
+<span class="kw">def</span> <span class="fn">_clear_dependency</span>(self, completed_id):
+    <span class="kw">for</span> f <span class="kw">in</span> self.dir.<span class="fn">glob</span>(<span class="str">"task_*.json"</span>):
+        task = json.<span class="fn">loads</span>(f.<span class="fn">read_text</span>())
+        <span class="kw">if</span> completed_id <span class="kw">in</span> task.<span class="fn">get</span>(<span class="str">"blockedBy"</span>, []):
+            task[<span class="str">"blockedBy"</span>].<span class="fn">remove</span>(completed_id)
+            self.<span class="fn">_save</span>(task)
+      </div></div>
+    </div>
+    <p style="margin-top:8px;"><strong>执行结果</strong>：#3 的"等谁"列表从 <code>[2]</code> 变成 <code>[]</code>（空列表）。Agent 下次看任务列表时，发现 #3 不再被阻塞——可以开始做了。</p>
+    <p>Agent 从头到尾只做了一件事：<strong>把 #2 标为完成</strong>。它不需要知道谁在等它——系统替它通知了所有人。</p>
+  </div>
+
+  <div class="why-box" style="margin-top:12px;"><div class="q">💡 为什么用"全量扫描"而不是"反向索引"？</div><div class="a">全量扫描 = 每次遍历所有文件找谁依赖了我。简单、容错、不需要维护额外数据。对于几十到几百个任务的规模，毫秒级完成。反向索引更快（O(1)查找），但需要额外维护一个"谁依赖谁"的映射表——复杂、容易出错。在 s07 的规模下，<strong>简单比高效更重要</strong>。</div></div>
+</section>
+
+<!-- ====== M6：四个工具 ====== -->
+<section class="section" id="s6">
+  <div class="section-header"><div class="step-num c2">6</div><h2>Agent 怎么操作任务？——四个工具</h2></div>
+
+  <p style="color:var(--text-secondary); margin-bottom:16px;">
+    s03 只有一个 <code>todo</code> 工具（创建和更新混在一起）。s07 拆成了<strong>四个</strong>，每个只做一件事——就像厨房里切菜刀、水果刀、面包刀各有各的用途。
+  </p>
+
+  <div class="card">
+    <h3>四个工具，各司其职</h3>
+    <p><strong>🔨 task_create</strong> —— 创建一个新任务。告诉它"标题"（必填）和"详细描述"（可选）。系统自动分配编号，初始状态为"还没开始"，初始依赖为空。</p>
+    <p style="margin-top:8px;"><strong>✏️ task_update</strong> —— 修改一个已有任务。可以改三样东西：① 状态（还没做 → 正在做 → 已完成）；② 添加依赖（让它等人）；③ 移除依赖（不再等人）。三样可以一次全改，也可以只改其中一样。</p>
+    <p style="margin-top:8px;"><strong>📋 task_list</strong> —— 看全局。列出所有任务，每个一行，显示编号、标题、状态、在等谁。就像看一个项目看板。</p>
+    <p style="margin-top:8px;"><strong>🔍 task_get</strong> —— 看详情。查看某一个任务的完整信息，包括详细描述。大部分时候用 task_list（省 token），需要看详情时才用这个。</p>
+  </div>
+
+  <div class="card gold" style="margin-top:14px;">
+    <h3>这些工具怎么加到 Agent 里的？</h3>
+    <p>和 s02 学的方式一模一样——在 dispatch map 里加四行：</p>
+    <div class="code-block">
+<span class="cm"># 工具名 → 执行哪个函数</span>
+<span class="str">"task_create"</span> → TaskManager.<span class="fn">创建任务</span>()
+<span class="str">"task_update"</span> → TaskManager.<span class="fn">更新任务</span>()
+<span class="str">"task_list"</span>   → TaskManager.<span class="fn">列出所有任务</span>()
+<span class="str">"task_get"</span>    → TaskManager.<span class="fn">查看单个任务</span>()
+    </div>
+    <p style="margin-top:8px;">加新工具不需要改 Agent Loop——这就是 s02 学的 dispatch map 模式。从 s02 到 s07，这个模式一直没变过。</p>
+  </div>
+</section>
+
+<!-- ====== M7：任务图的能力 ====== -->
+<section class="section" id="s7">
+  <div class="section-header"><div class="step-num c3">7</div><h2>有了任务图，Agent 能回答三个关键问题</h2></div>
+
+  <p style="color:var(--text-secondary); margin-bottom:16px;">
+    这三个问题是任何项目管理的核心。s03 的扁平清单一个都回答不了，s07 的任务图三个都能回答。
+  </p>
+
+  <div class="card">
+    <h3>问题一：什么现在可以做？</h3>
+    <p>看 <code>task_list</code>——<strong>状态是"还没开始"且"等谁"列表为空</strong>的任务，就是可以做的。Agent 不需要推理——直接看列表就知道。</p>
+    <p style="margin-top:4px;">就像你看宜家说明书：哪一步的箭头前面全是勾（已完成）？那就是下一步该做的。</p>
+  </div>
+
+  <div class="card gold" style="margin-top:14px;">
+    <h3>问题二：什么被卡住了？</h3>
+    <p>看 <code>task_list</code>——<strong>"等谁"列表不为空</strong>的任务，就是被卡住的。Agent 知道它们现在不能做，需要等。</p>
+    <p style="margin-top:4px;">有了这个信息，Agent 不会浪费时间尝试做被卡住的任务。</p>
+  </div>
+
+  <div class="card sky" style="margin-top:14px;">
+    <h3>问题三：什么可以同时做？</h3>
+    <p>如果有多个任务都满足"还没开始 + 等谁列表为空"，它们可以<strong>并行执行</strong>——因为它们互不依赖。Agent 可以同时派多个子 Agent（s04）去处理它们。</p>
+    <p style="margin-top:4px;">s03 的 Agent 看不出并行机会——所有任务看起来都一样。s07 的 Agent 一眼就能识别。</p>
+  </div>
+
+  <div class="simple-dag" style="margin:16px 0;">
+    <div class="note" style="font-weight:700;font-size:13px;">这三种模式覆盖了几乎所有项目场景：</div>
+    <div class="row" style="margin-top:8px;">
+      <div class="node ok">A 完成</div>
+      <span>→</span><div class="node now">B 可做</div>
+      <span>→</span><div class="node now">C 可做</div>
+      <span>→</span><div class="node wait">D 等待</div>
+    </div>
+    <div class="note">顺序执行——一个接一个</div>
+    <div style="height:8px;"></div>
+    <div class="row">
+      <div class="node ok">A 完成</div>
+    </div>
+    <div class="arrow">↙ 解锁 ↘</div>
+    <div class="row" style="gap:40px;">
+      <div class="node now">B 可做</div>
+      <div class="node now">C 可做</div>
+    </div>
+    <div class="note">并行执行——B和C可以同时开工</div>
+    <div style="height:8px;"></div>
+    <div class="row" style="gap:40px;">
+      <div class="node ok">A 完成</div>
+      <div class="node ok">B 完成</div>
+    </div>
+    <div class="arrow">↓ 两个都完成才解锁</div>
+    <div class="row"><div class="node wait">C 等待 (需要A和B)</div></div>
+    <div class="note">汇聚等待——等所有前置都完成</div>
+  </div>
+
+  <div class="analogy">
+    <h4>🏗️ 这个模式无处不在</h4>
+    <p>盖楼：打地基 → 砌墙 & 铺管道（并行）→ 两个都完成 → 封顶。<br>做菜：备菜 → 炒菜 & 煮饭（并行）→ 两个都完成 → 装盘上桌。<br>写软件：设计数据库 → 写后端 & 写前端（并行）→ 都完成 → 联调测试。<br><strong>任何"分步骤、有依赖"的事情，都是一个任务图。</strong></p>
+  </div>
+</section>
+
+<!-- ====== M8：总结 ====== -->
+<section class="section" id="s8">
+  <div class="section-header"><div class="step-num c4">8</div><h2>一句总结 & 三个核心认识</h2></div>
+
+  <div class="callout big" style="margin-bottom:20px;">
+    <strong>s07 一句话：</strong>把任务从"脑子里的便签"变成"硬盘上的说明书"——<br>有关键的依赖箭头，有自动的连锁解锁，压缩不掉，重启还在。
+  </div>
+
+  <div class="principle-grid">
+    <div class="principle-card"><div class="principle-num">01</div><h4>硬盘 > 脑子</h4><p>记在磁盘上的信息比记在内存里的可靠得多。程序崩溃、压缩、重启——只要文件在，状态就在。</p></div>
+    <div class="principle-card"><div class="principle-num">02</div><h4>有箭头 > 没箭头</h4><p>任务之间写清楚"我等谁"，Agent 就知道什么能做、什么被卡、什么可并行。不需要推理，看箭头就行。</p></div>
+    <div class="principle-card"><div class="principle-num">03</div><h4>自动 > 手动</h4><p>完成一个任务后，系统自动解锁所有等它的人。Agent 只管做事，不需要操心通知下游。</p></div>
+  </div>
+</section>
+
+<!-- ====== M9：应用 ====== -->
+<section class="section" id="s9">
+  <div class="section-header"><div class="step-num c1">9</div><h2>你能在哪些地方看到这个模式？</h2></div>
+
+  <div class="card">
+    <h3>📋 Claude Code 的 TodoWrite</h3>
+    <p>你在 Claude Code 里看到它列任务时，显示 <code>[ ] #3: 修复登录Bug (blocked by: [1, 2])</code>——这就是 s07 的任务图渲染格式。"blocked by" = "等谁"。</p>
+  </div>
+
+  <div class="card gold" style="margin-top:14px;">
+    <h3>📦 GitHub Projects / Jira</h3>
+    <p>GitHub 的 "Blocked by" 功能、Jira 的 "Depends on" 链接——都是任务图。每个 issue 有依赖关系，完成一个自动通知下游。</p>
+  </div>
+
+  <div class="card sky" style="margin-top:14px;">
+    <h3>🔄 CI/CD Pipeline（自动化部署流程）</h3>
+    <p>Build → Test & Lint（并行）→ Deploy。每个阶段等前面的完成。这就是一个被自动化执行的任务图。s07 的 Agent 就是"人形 CI/CD 引擎"——只不过每个阶段的"怎么执行"由 LLM 决定，而不是写死的脚本。</p>
+  </div>
+
+  <div class="callout big" style="margin-top:20px;">
+    <strong>从 s08 开始，任务图将成为多 Agent 协作的核心。</strong><br>
+    一个 Agent 完成了一项任务 → 自动解锁了另一个 Agent 等待的任务。<br>
+    多个 Agent 在同一个 .tasks/ 文件夹上有序工作——就像一个团队在看同一块白板。
+  </div>
+</section>
+
+<section class="next-section">
+  <p style="color:var(--text-muted);margin-bottom:14px;font-size:14px;">
+    s07 有了持久化任务图，但长任务会阻塞 Agent。<br>
+    <strong>s08：怎么让慢操作在后台跑，Agent 不被卡住？</strong>
+  </p>
+  <a href="s08-background-tasks.html" class="next-arrow">s08: Background Tasks →</a>
+</section>
+
+</div></div>
+
+<script>
+(function(){const L=document.querySelectorAll('.sidebar-nav a[href^="#"]');const S=[];L.forEach(a=>{const el=document.getElementById(a.getAttribute('href').substring(1));if(el)S.push({el,a})});function U(){let c=S[0];for(const s of S){if(s.el.getBoundingClientRect().top<=120)c=s}L.forEach(a=>a.classList.remove('active'));if(c){c.a.classList.add('active');c.a.scrollIntoView({block:"nearest",behavior:"smooth"})}}window.addEventListener('scroll',U,{passive:true});U();document.querySelectorAll('.sidebar a').forEach(a=>a.addEventListener('click',()=>document.getElementById('sidebar').classList.remove('open')));})();
+</script>
+</body>
+</html>
